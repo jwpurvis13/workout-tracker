@@ -29,12 +29,31 @@ function isValidSession(v: unknown): boolean {
         && (s.targetReps == null || isNum(s.targetReps))));
 }
 
-export function normalizeState(raw: unknown): AppState {
+function isValidDraft(v: unknown): boolean {
+  return isObject(v)
+    && typeof v.date === 'string'
+    && Array.isArray(v.exercises)
+    && v.exercises.every((e) => isObject(e)
+      && typeof e.name === 'string'
+      && typeof e.key === 'string'
+      && Array.isArray(e.sets)
+      && e.sets.every((s) => isObject(s)
+        && isNum(s.setNumber)
+        && (s.targetReps == null || isNum(s.targetReps))
+        && typeof s.reps === 'string'
+        && typeof s.weight === 'string'));
+}
+
+/** `strict` (backup restore) rejects any malformed workout or draft; saved data on this device is loaded leniently. */
+export function normalizeState(raw: unknown, strict = true): AppState {
   const s = raw as Partial<AppState> | null;
   if (!isObject(s) || !Array.isArray(s.sessions)) throw new Error('Not a workout tracker state');
-  if (!s.sessions.every(isValidSession)) throw new Error('Backup contains an invalid workout entry.');
-  if ((s.recoveryDone != null && !isObject(s.recoveryDone)) || (s.drafts != null && !isObject(s.drafts))) {
-    throw new Error('Not a workout tracker state');
+  if (strict) {
+    if (!s.sessions.every(isValidSession)) throw new Error('Backup contains an invalid workout entry.');
+    if ((s.recoveryDone != null && !isObject(s.recoveryDone)) || (s.drafts != null && !isObject(s.drafts))) {
+      throw new Error('Not a workout tracker state');
+    }
+    if (!Object.values(s.drafts ?? {}).every(isValidDraft)) throw new Error('Backup contains an invalid draft.');
   }
   return {
     schemaVersion: 1,
@@ -45,16 +64,17 @@ export function normalizeState(raw: unknown): AppState {
   };
 }
 
-function load(): AppState {
+/** Reads saved state; if storage is missing or unreadable, keeps `fallback` so a write never replaces history with nothing. */
+function load(fallback: AppState): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? normalizeState(JSON.parse(raw)) : emptyState();
+    return raw ? normalizeState(JSON.parse(raw), false) : fallback;
   } catch {
-    return emptyState();
+    return fallback;
   }
 }
 
-let state: AppState = load();
+let state: AppState = load(emptyState());
 const listeners = new Set<() => void>();
 
 export function getState(): AppState {
@@ -63,7 +83,7 @@ export function getState(): AppState {
 
 export function setState(update: (s: AppState) => AppState): void {
   // Another tab may have saved since this tab last read storage; apply the update to the latest copy.
-  if (localStorage.getItem(STORAGE_KEY) != null) state = load();
+  state = load(state);
   state = update(state);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   listeners.forEach((l) => l());
@@ -72,7 +92,7 @@ export function setState(update: (s: AppState) => AppState): void {
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key !== STORAGE_KEY) return;
-    state = load();
+    state = load(state);
     listeners.forEach((l) => l());
   });
 }

@@ -111,5 +111,8 @@ describe('backup validation', () => {
     const bad = JSON.parse(serializeBackup(emptyState()));
     bad.state.sessions = [{ id: 'x', programId: 'maxbuilt', dayKey: 'w1d1', date: '2026-12-01', title: 'Chest 1', exercises: [{ name: 'Bench Press', key: 'bench press', sets: [{ setNumber: 1, reps: 'ten' }] }] }];
     expect(() => parseBackup(JSON.stringify(bad))).toThrow(/invalid workout/);
+    const badDraft = JSON.parse(serializeBackup(emptyState()));
+    badDraft.state.drafts = { 'maxbuilt:w1d1': { date: '2026-12-01', updatedAt: '', exercises: [{ name: 'Bench Press', key: 'bench press', sets: [{ setNumber: 1, targetReps: 'eight', reps: '', weight: '' }] }] } };
+    expect(() => parseBackup(JSON.stringify(badDraft))).toThrow(/invalid draft/);
   });
 });
