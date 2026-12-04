@@ -76,9 +76,9 @@ export function sessionToDraft(session: Session, ref?: DayRef): Draft {
     const rows = base ? base.sets.map((s) => ({ ...s })) : [];
     for (const s of e.sets) {
       const row = rows.find((r) => r.setNumber === s.setNumber);
-      const values = { reps: String(s.reps), weight: s.weight == null ? '' : String(s.weight) };
+      const values = { reps: String(s.reps), weight: s.weight == null ? '' : String(s.weight), targetReps: s.targetReps };
       if (row) Object.assign(row, values);
-      else rows.push({ setNumber: s.setNumber, targetReps: s.targetReps, ...values });
+      else rows.push({ setNumber: s.setNumber, ...values });
     }
     rows.sort((a, b) => a.setNumber - b.setNumber);
     return { name: e.name, key: e.key, perSide: e.perSide, weightLabel: base?.weightLabel, sets: rows };
@@ -89,6 +89,12 @@ export function sessionToDraft(session: Session, ref?: DayRef): Draft {
         .concat(fromSession.filter((e) => !prescribed.some((p) => p.name === e.name)))
     : fromSession;
   return { date: session.date, exercises: ordered, updatedAt: new Date().toISOString() };
+}
+
+/** Accepts a decimal comma (12,5 → 12.5) and keeps at most one decimal point. */
+export function cleanWeight(v: string): string {
+  const [whole, ...rest] = v.replace(/,/g, '.').replace(/[^0-9.]/g, '').split('.');
+  return rest.length ? `${whole}.${rest.join('')}` : whole;
 }
 
 function parseNum(v: string): number | null {
