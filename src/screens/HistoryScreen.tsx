@@ -56,6 +56,10 @@ export function HistoryScreen() {
       {sessions.map((s) => (
         <article key={s.id} className="history-item" aria-label={`${programName(s.programId)} ${s.title} ${s.date}`}>
           <div className="history-head">
+            <div className="history-date" aria-hidden>
+              <span className="mon">{new Date(`${s.date}T12:00:00`).toLocaleDateString('en-US', { month: 'short' })}</span>
+              <span className="dd">{Number(s.date.slice(8, 10))}</span>
+            </div>
             <div>
               <span className={`badge ${s.programId}`}>{programName(s.programId)}</span>
               <h3>{s.title}</h3>
@@ -71,7 +75,16 @@ export function HistoryScreen() {
             <ul className="set-list">
               {s.exercises.map((e) => (
                 <li key={e.name}>
-                  <strong>{e.name}</strong>: {e.sets.map((x) => `S${x.setNumber} ${formatSet(x, e.perSide)}${x.targetReps ? ` (target ${x.targetReps})` : ''}`).join(', ')}
+                  <strong>{e.name}</strong>
+                  <ul className="set-rows">
+                    {e.sets.map((x) => (
+                      <li key={x.setNumber}>
+                        <span className="sn">S{x.setNumber}</span>{' '}
+                        <span>{formatSet(x, e.perSide)}</span>{' '}
+                        <span className="tg">{x.targetReps ? `(target ${x.targetReps})` : ''}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>

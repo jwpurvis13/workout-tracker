@@ -243,7 +243,7 @@ function PointDetail({ point, baseline, setName, unit }:
 function PercentChart({ points, onTap, selected }: { points: PercentPoint[]; onTap: (id: string) => void; selected: string | null }) {
   const values = points.flatMap((p) => (p.pct == null ? [] : [p.pct]));
   if (values.length === 0) return <p className="empty small">No weighted sets in this date range.</p>;
-  const w = 320, h = 200, left = 52, right = 16, top = 18, bottom = 26;
+  const w = 320, h = 200, left = 52, right = 28, top = 22, bottom = 26;
   let max = Math.max(0, ...values), min = Math.min(0, ...values);
   if (max === min) { max = 10; min = -10; }
   const x = (i: number) => (points.length === 1 ? (left + w - right) / 2 : left + (i * (w - left - right)) / (points.length - 1));
@@ -274,7 +274,7 @@ function PercentChart({ points, onTap, selected }: { points: PercentPoint[]; onT
           aria-label={`${formatDate(p.entry.session.date)}: ${formatPercent(p.pct)}, ${formatSet(p.set!)}`}>
           <circle cx={x(i)} cy={y(p.pct)} r={selected === p.entry.session.id ? 6 : 4} />
           <circle cx={x(i)} cy={y(p.pct)} r={14} className="hit" />
-          <text x={x(i)} y={y(p.pct) - 9} textAnchor="middle" className="point-label">{formatPercent(p.pct)}</text>
+          <text x={x(i)} y={y(p.pct) - 9} textAnchor="middle" className={`point-label ${p.pct > 0 ? 'up' : p.pct < 0 ? 'down' : ''}`}>{formatPercent(p.pct)}</text>
         </g>
       ))}
       <text x={left} y={h - 8} className="axis">{formatDate(points[0].entry.session.date)}</text>
@@ -295,7 +295,7 @@ function StrengthOverview({ state }: { state: AppState }) {
   const t0 = Math.min(...times), t1 = Math.max(...times);
   let max = Math.max(0, ...all.map((p) => p.pct)), min = Math.min(0, ...all.map((p) => p.pct));
   if (max === min) { max = 10; min = -10; }
-  const w = 320, h = 200, left = 52, right = 16, top = 18, bottom = 26;
+  const w = 320, h = 200, left = 52, right = 28, top = 22, bottom = 26;
   const x = (date: string) => (t0 === t1 ? (left + w - right) / 2 : left + ((Date.parse(date) - t0) / (t1 - t0)) * (w - left - right));
   const y = (v: number) => top + ((max - v) / (max - min)) * (h - top - bottom);
   const detail = data.flatMap((d) => d.points).find((p) => p.session.id === tapped);

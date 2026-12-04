@@ -1,6 +1,7 @@
 import { navigate } from '../App';
 import { formatDate, todayISO } from '../lib/dates';
 import { completedCount, newDraftKey, nextTrainingDay, sessionForDay, trainingDays } from '../lib/logic';
+import { photoFor } from '../lib/photos';
 import { getProgram, PROGRAMS, workoutTitle } from '../lib/programs';
 import { setState, useAppState } from '../lib/store';
 import type { DayRef, ProgramId } from '../lib/types';
@@ -39,6 +40,7 @@ export function ProgramsScreen() {
               data-testid={`program-card-${p.id}`}
             >
               <strong>{p.name}</strong>
+              {p.id === program.id && <span className="sel">✓ Selected</span>}
               <span className="muted">
                 {completedCount(state, p)}/{total} workouts done
               </span>
@@ -50,9 +52,10 @@ export function ProgramsScreen() {
 
       {next && (
         <div className="next-card" data-testid="next-day">
-          <span className="eyebrow">Up next in {program.name}</span>
+          <img className="hero-img" src={photoFor(workoutTitle(program, next.day)).src} alt="" />
+          <span className="hero-program">Up next · {program.name}</span>
           <h2>{workoutTitle(program, next.day)}</h2>
-          <p className="muted">
+          <p className="hero-meta">
             {dayHeading(next)}
             {next.phase ? ` · ${next.phase.name}` : ''}
           </p>

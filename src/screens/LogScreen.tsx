@@ -5,6 +5,7 @@ import {
   countLoggedSets, draftToSession, editDraftKey, formatSet, lastEntry, newDraft, newDraftKey, newExerciseDraft,
   programName, sessionForDay, sessionToDraft,
 } from '../lib/logic';
+import { photoFor } from '../lib/photos';
 import { suggestedGroups } from '../lib/programs';
 import { getState, setState, useAppState } from '../lib/store';
 import type { DayRef, Draft, DraftExercise, Session } from '../lib/types';
@@ -118,12 +119,19 @@ export function LogScreen({ dayRef, session }: Props) {
 }
 
 function DayHeader({ dayRef, editing }: { dayRef: DayRef; editing?: boolean }) {
+  const title = workoutTitle(dayRef.program, dayRef.day);
+  const groups = suggestedGroups(dayRef.program, dayRef.day).map((g) => g.group);
   return (
     <header className="log-header">
-      <span className="eyebrow">{editing ? 'Editing · ' : ''}{dayRef.program.name} · {dayHeading(dayRef)}</span>
-      <h1>{workoutTitle(dayRef.program, dayRef.day)}</h1>
-      {dayRef.phase && <p className="muted">{dayRef.phase.name}</p>}
-      {dayRef.day.note && <p className="small muted">{dayRef.day.note}</p>}
+      <img className="thumb" src={photoFor(title).thumb} alt="" />
+      <div>
+        <span className="eyebrow">{editing ? 'Editing · ' : ''}{dayRef.program.name} · {dayHeading(dayRef)}</span>
+        <h1>{title}</h1>
+        {(dayRef.phase || groups.length > 0) && (
+          <p className="small muted">{[dayRef.phase?.name, groups.join(' · ')].filter(Boolean).join(' · ')}</p>
+        )}
+        {dayRef.day.note && <p className="small muted">{dayRef.day.note}</p>}
+      </div>
     </header>
   );
 }
@@ -192,17 +200,17 @@ function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, onCha
       </p>
       {last ? (
         <p className="last small" data-testid="last-sets">
-          Last: {formatDate(last.session.date)} · {programName(last.session.programId)} {last.session.title} —{' '}
-          {last.exercise.sets.map((s) => formatSet(s, last.exercise.perSide)).join(', ')}
+          <span className="eyebrow">Last session · {formatDate(last.session.date)} · {programName(last.session.programId)} {last.session.title}</span>
+          <span className="last-sets">{last.exercise.sets.map((s) => formatSet(s, last.exercise.perSide)).join(', ')}</span>
         </p>
       ) : (
         <p className="last small muted">No previous sets logged.</p>
       )}
       <div className="set-grid">
         <span className="hdr">Set</span>
-        <span className="hdr">Target</span>
-        <span className="hdr">Reps{exercise.perSide ? '/side' : ''}</span>
-        <span className="hdr">lb</span>
+        <span className="hdr">Target reps</span>
+        <span className="hdr">Actual reps{exercise.perSide ? '/side' : ''}</span>
+        <span className="hdr">Weight (lb)</span>
         <span className="hdr">Last time</span>
         {exercise.sets.map((s, i) => {
           const prior = last?.exercise.sets.find((p) => p.setNumber === s.setNumber);
