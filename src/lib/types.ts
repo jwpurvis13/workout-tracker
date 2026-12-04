@@ -11,6 +11,8 @@ export interface ProgramDay {
   workout?: string;
   title?: string;
   note?: string;
+  /** Default exercises for this day (LIIFT MORE tracker, unshaded cells for the week). */
+  exercises?: string[];
 }
 export interface ProgramWeek { week: number; days: ProgramDay[] }
 export interface Phase { id: string; name: string; weeks: number[] }

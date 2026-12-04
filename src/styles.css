@@ -214,3 +214,6 @@ select { appearance: none; padding-right: 36px; background-image: linear-gradien
 .cal-key.next { background: #f7fde6; border: 2px solid var(--accent-text); }
 .cal-key.rest { background: transparent; border: 1px dashed var(--muted); }
 .cal-notes { margin: 0; padding: 0 14px 14px 32px; }
+
+.exercise-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.exercise-actions .swap { min-height: 36px; width: auto; max-width: 104px; padding: 4px 8px; font-size: .82rem; font-weight: 700; color: var(--accent-text); background: var(--raised); border: 1px solid var(--line); border-radius: 10px; }

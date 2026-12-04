@@ -80,88 +80,370 @@
     {
       "week": 1,
       "days": [
-        {"key": "w1d1", "label": "Day 1", "type": "training", "format": "LIFT", "workout": "chest-biceps", "note": "Take your BEFORE photos and measurements."},
-        {"key": "w1d2", "label": "Day 2", "type": "training", "format": "LIFT/HIIT", "workout": "quads-calves"},
-        {"key": "w1d3", "label": "Day 3", "type": "training", "format": "LIFT", "workout": "back-triceps"},
-        {"key": "w1d4", "label": "Day 4", "type": "training", "format": "LIFT/HIIT", "workout": "hamstrings-glutes"},
-        {"key": "w1d5", "label": "Day 5", "type": "training", "format": "LIFT", "workout": "shoulders"},
+        {
+          "key": "w1d1",
+          "label": "Day 1",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "chest-biceps",
+          "note": "Take your BEFORE photos and measurements.",
+          "exercises": ["Flat Bench Press", "Flat Bench Neutral Press", "Incline Bench Press", "Incline Bench Fly", "Supine Curl (seated or standing)", "Hammer Curl (seated or standing)", "Wide Curl (seated or standing)", "Seated Iso Curl (R&L)"]
+        },
+        {
+          "key": "w1d2",
+          "label": "Day 2",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "quads-calves",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Static Lunge (R&L)", "Side Lunge (R&L)", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise", "Single-Leg Calf Raise (R&L)"]
+        },
+        {
+          "key": "w1d3",
+          "label": "Day 3",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "back-triceps",
+          "exercises": ["Bent Over Row", "Flat Bench Single Row (R&L)", "Reverse Fly (seated or standing)", "Flat Bench Pullover", "Skull Crusher", "Iso-Crusher (R&L) (flat or incline)", "Triceps Press", "Kickback (seated or standing)"]
+        },
+        {
+          "key": "w1d4",
+          "label": "Day 4",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "hamstrings-glutes",
+          "exercises": ["Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Frog Bridge"]
+        },
+        {
+          "key": "w1d5",
+          "label": "Day 5",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "shoulders",
+          "exercises": ["Seated Overhead Press", "Seated Arm Opener", "Seated Lateral Raise", "Standing High Row", "Standing Upright Row", "Seated Front Raise", "Seated Reverse Raise", "Seated Trap Rotation"]
+        },
         {"key": "w1d6-7", "label": "Days 6/7", "type": "recovery", "title": "Rest/Recovery or Check Out BODi"}
       ]
     },
     {
       "week": 2,
       "days": [
-        {"key": "w2d1", "label": "Day 1", "type": "training", "format": "LIFT/HIIT", "workout": "chest-biceps"},
-        {"key": "w2d2", "label": "Day 2", "type": "training", "format": "LIFT", "workout": "quads-calves"},
-        {"key": "w2d3", "label": "Day 3", "type": "training", "format": "LIFT/HIIT", "workout": "back-triceps"},
-        {"key": "w2d4", "label": "Day 4", "type": "training", "format": "LIFT", "workout": "hamstrings-glutes"},
-        {"key": "w2d5", "label": "Day 5", "type": "training", "format": "LIFT/HIIT", "workout": "shoulders"},
+        {
+          "key": "w2d1",
+          "label": "Day 1",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "chest-biceps",
+          "exercises": ["Flat Bench Fly", "Flat Bench Rotating Press", "Incline Bench Rotating Press", "Incline Bench Neutral Press", "Supine Curl (seated or standing)", "Hammer Curl (seated or standing)", "Wide Curl (seated or standing)", "Standing Rotating Curl"]
+        },
+        {
+          "key": "w2d2",
+          "label": "Day 2",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "quads-calves",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Benched Step Up (R&L)", "Static Lunge (R&L)", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise", "Single-Leg Calf Raise (R&L)"]
+        },
+        {
+          "key": "w2d3",
+          "label": "Day 3",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "back-triceps",
+          "exercises": ["Bent Over Row", "Incline Bench Supinated Single Row (R&L)", "Wide Raise (seated or standing)", "Flat Bench Pullover", "Skull Crusher", "Iso-Crusher (R&L) (flat or incline)", "Triceps Press", "Kickback (seated or standing)"]
+        },
+        {
+          "key": "w2d4",
+          "label": "Day 4",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "hamstrings-glutes",
+          "exercises": ["Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Frog Bridge"]
+        },
+        {
+          "key": "w2d5",
+          "label": "Day 5",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "shoulders",
+          "exercises": ["Seated Overhead Press", "Seated Arm Opener", "Seated Lateral Raise", "Standing High Row", "Standing Upright Row", "Seated Front Raise", "Seated Reverse Raise", "Standing Trap Opener"]
+        },
         {"key": "w2d6-7", "label": "Days 6/7", "type": "recovery", "title": "Rest/Recovery or Check Out BODi"}
       ]
     },
     {
       "week": 3,
       "days": [
-        {"key": "w3d1", "label": "Day 1", "type": "training", "format": "LIFT", "workout": "chest-biceps"},
-        {"key": "w3d2", "label": "Day 2", "type": "training", "format": "LIFT/HIIT", "workout": "quads-calves"},
-        {"key": "w3d3", "label": "Day 3", "type": "training", "format": "LIFT", "workout": "back-triceps"},
-        {"key": "w3d4", "label": "Day 4", "type": "training", "format": "LIFT/HIIT", "workout": "hamstrings-glutes"},
-        {"key": "w3d5", "label": "Day 5", "type": "training", "format": "LIFT", "workout": "shoulders"},
+        {
+          "key": "w3d1",
+          "label": "Day 1",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "chest-biceps",
+          "exercises": ["Flat Bench Press", "Flat Bench Neutral Press", "Incline Bench Press", "Incline Bench Fly", "Supine Curl (seated or standing)", "Hammer Curl (seated or standing)", "Wide Curl (seated or standing)", "Seated Iso Curl (R&L)"]
+        },
+        {
+          "key": "w3d2",
+          "label": "Day 2",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "quads-calves",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Static Lunge (R&L)", "Side Lunge (R&L)", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise", "Single-Leg Calf Raise (R&L)"]
+        },
+        {
+          "key": "w3d3",
+          "label": "Day 3",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "back-triceps",
+          "exercises": ["Bent Over Row", "Flat Bench Single Row (R&L)", "Reverse Fly (seated or standing)", "Flat Bench Pullover", "Skull Crusher", "Iso-Crusher (R&L) (flat or incline)", "Triceps Press", "Kickback (seated or standing)"]
+        },
+        {
+          "key": "w3d4",
+          "label": "Day 4",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "hamstrings-glutes",
+          "exercises": ["Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Frog Bridge"]
+        },
+        {
+          "key": "w3d5",
+          "label": "Day 5",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "shoulders",
+          "exercises": ["Seated Overhead Press", "Seated Arm Opener", "Seated Lateral Raise", "Standing High Row", "Standing Upright Row", "Seated Front Raise", "Seated Reverse Raise", "Seated Trap Rotation"]
+        },
         {"key": "w3d6-7", "label": "Days 6/7", "type": "recovery", "title": "Rest/Recovery or Check Out BODi"}
       ]
     },
     {
       "week": 4,
       "days": [
-        {"key": "w4d1", "label": "Day 1", "type": "training", "format": "LIFT/HIIT", "workout": "chest-biceps"},
-        {"key": "w4d2", "label": "Day 2", "type": "training", "format": "LIFT", "workout": "quads-calves"},
-        {"key": "w4d3", "label": "Day 3", "type": "training", "format": "LIFT/HIIT", "workout": "back-triceps"},
-        {"key": "w4d4", "label": "Day 4", "type": "training", "format": "LIFT", "workout": "hamstrings-glutes"},
-        {"key": "w4d5", "label": "Day 5", "type": "training", "format": "LIFT/HIIT", "workout": "shoulders"},
+        {
+          "key": "w4d1",
+          "label": "Day 1",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "chest-biceps",
+          "exercises": ["Flat Bench Fly", "Flat Bench Rotating Press", "Incline Bench Rotating Press", "Incline Bench Neutral Press", "Supine Curl (seated or standing)", "Hammer Curl (seated or standing)", "Wide Curl (seated or standing)", "Standing Rotating Curl"]
+        },
+        {
+          "key": "w4d2",
+          "label": "Day 2",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "quads-calves",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Benched Step Up (R&L)", "Static Lunge (R&L)", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise", "Single-Leg Calf Raise (R&L)"]
+        },
+        {
+          "key": "w4d3",
+          "label": "Day 3",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "back-triceps",
+          "exercises": ["Bent Over Row", "Incline Bench Supinated Single Row (R&L)", "Wide Raise (seated or standing)", "Flat Bench Pullover", "Skull Crusher", "Iso-Crusher (R&L) (flat or incline)", "Triceps Press", "Kickback (seated or standing)"]
+        },
+        {
+          "key": "w4d4",
+          "label": "Day 4",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "hamstrings-glutes",
+          "exercises": ["Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Frog Bridge"]
+        },
+        {
+          "key": "w4d5",
+          "label": "Day 5",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "shoulders",
+          "exercises": ["Seated Overhead Press", "Seated Arm Opener", "Seated Lateral Raise", "Standing High Row", "Standing Upright Row", "Seated Front Raise", "Seated Reverse Raise", "Standing Trap Opener"]
+        },
         {"key": "w4d6-7", "label": "Days 6/7", "type": "recovery", "title": "Rest/Recovery or Check Out BODi"}
       ]
     },
     {
       "week": 5,
       "days": [
-        {"key": "w5d1", "label": "Day 1", "type": "training", "format": "LIFT", "workout": "legs"},
-        {"key": "w5d2", "label": "Day 2", "type": "training", "format": "LIFT/HIIT", "workout": "chest-back"},
-        {"key": "w5d3", "label": "Day 3", "type": "training", "format": "LIFT", "workout": "shoulders"},
-        {"key": "w5d4", "label": "Day 4", "type": "training", "format": "LIFT/HIIT", "workout": "more-legs"},
-        {"key": "w5d5", "label": "Day 5", "type": "training", "format": "LIFT", "workout": "arms"},
+        {
+          "key": "w5d1",
+          "label": "Day 1",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "legs",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Static Lunge (R&L)", "Side Lunge (R&L)", "Bulgarian Split Squat (R&L)", "Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Benched Hip Thruster (back on bench)", "Frog Bridge", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise"]
+        },
+        {
+          "key": "w5d2",
+          "label": "Day 2",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "chest-back",
+          "exercises": ["Flat Bench Press", "Flat Bench Neutral Press", "Incline Bench Press", "Incline Bench Fly", "Bent Over Row", "Flat Bench Single Row (R&L)", "Reverse Fly (seated or standing)", "Flat Bench Pullover"]
+        },
+        {
+          "key": "w5d3",
+          "label": "Day 3",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "shoulders",
+          "exercises": ["Seated Overhead Press", "Seated Arm Opener", "Seated Lateral Raise", "Standing High Row", "Standing Upright Row", "Seated Front Raise", "Seated Reverse Raise", "Seated Trap Rotation", "Standing Trap Opener"]
+        },
+        {
+          "key": "w5d4",
+          "label": "Day 4",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "more-legs",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Static Lunge (R&L)", "Side Lunge (R&L)", "Bulgarian Split Squat (R&L)", "Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Benched Hip Thruster (back on bench)", "Frog Bridge", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise"]
+        },
+        {
+          "key": "w5d5",
+          "label": "Day 5",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "arms",
+          "exercises": ["Supine Curl (seated or standing)", "Hammer Curl (seated or standing)", "Wide Curl (seated or standing)", "Seated Iso Curl (R&L)", "Skull Crusher", "Iso-Crusher (R&L) (flat or incline)", "Triceps Press", "Kickback (seated or standing)"]
+        },
         {"key": "w5d6-7", "label": "Days 6/7", "type": "recovery", "title": "Rest/Recovery or Check Out BODi"}
       ]
     },
     {
       "week": 6,
       "days": [
-        {"key": "w6d1", "label": "Day 1", "type": "training", "format": "LIFT/HIIT", "workout": "legs"},
-        {"key": "w6d2", "label": "Day 2", "type": "training", "format": "LIFT", "workout": "chest-back"},
-        {"key": "w6d3", "label": "Day 3", "type": "training", "format": "LIFT/HIIT", "workout": "shoulders"},
-        {"key": "w6d4", "label": "Day 4", "type": "training", "format": "LIFT", "workout": "more-legs"},
-        {"key": "w6d5", "label": "Day 5", "type": "training", "format": "LIFT/HIIT", "workout": "arms"},
+        {
+          "key": "w6d1",
+          "label": "Day 1",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "legs",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Benched Step Up (R&L)", "Static Lunge (R&L)", "Bulgarian Split Squat (R&L)", "Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise"]
+        },
+        {
+          "key": "w6d2",
+          "label": "Day 2",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "chest-back",
+          "exercises": ["Flat Bench Fly", "Flat Bench Rotating Press", "Incline Bench Rotating Press", "Incline Bench Neutral Press", "Bent Over Row", "Incline Bench Supinated Single Row (R&L)", "Wide Raise (seated or standing)", "Flat Bench Pullover"]
+        },
+        {
+          "key": "w6d3",
+          "label": "Day 3",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "shoulders",
+          "exercises": ["Seated Overhead Press", "Seated Arm Opener", "Seated Lateral Raise", "Standing High Row", "Standing Upright Row", "Seated Front Raise", "Seated Reverse Raise", "Seated Trap Rotation"]
+        },
+        {
+          "key": "w6d4",
+          "label": "Day 4",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "more-legs",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Benched Step Up (R&L)", "Static Lunge (R&L)", "Bulgarian Split Squat (R&L)", "Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise"]
+        },
+        {
+          "key": "w6d5",
+          "label": "Day 5",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "arms",
+          "exercises": ["Supine Curl (seated or standing)", "Hammer Curl (seated or standing)", "Wide Curl (seated or standing)", "Standing Rotating Curl", "Skull Crusher", "Iso-Crusher (R&L) (flat or incline)", "Triceps Press", "Kickback (seated or standing)"]
+        },
         {"key": "w6d6-7", "label": "Days 6/7", "type": "recovery", "title": "Rest/Recovery or Check Out BODi"}
       ]
     },
     {
       "week": 7,
       "days": [
-        {"key": "w7d1", "label": "Day 1", "type": "training", "format": "LIFT", "workout": "legs"},
-        {"key": "w7d2", "label": "Day 2", "type": "training", "format": "LIFT/HIIT", "workout": "chest-back"},
-        {"key": "w7d3", "label": "Day 3", "type": "training", "format": "LIFT", "workout": "shoulders"},
-        {"key": "w7d4", "label": "Day 4", "type": "training", "format": "LIFT/HIIT", "workout": "more-legs"},
-        {"key": "w7d5", "label": "Day 5", "type": "training", "format": "LIFT", "workout": "arms"},
+        {
+          "key": "w7d1",
+          "label": "Day 1",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "legs",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Benched Step Up (R&L)", "Static Lunge (R&L)", "Side Lunge (R&L)", "Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Frog Bridge", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise"]
+        },
+        {
+          "key": "w7d2",
+          "label": "Day 2",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "chest-back",
+          "exercises": ["Flat Bench Press", "Flat Bench Neutral Press", "Incline Bench Press", "Incline Bench Fly", "Bent Over Row", "Flat Bench Single Row (R&L)", "Reverse Fly (seated or standing)", "Flat Bench Pullover"]
+        },
+        {
+          "key": "w7d3",
+          "label": "Day 3",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "shoulders",
+          "exercises": ["Seated Overhead Press", "Seated Arm Opener", "Seated Lateral Raise", "Standing High Row", "Standing Upright Row", "Seated Front Raise", "Seated Reverse Raise", "Seated Trap Rotation", "Standing Trap Opener"]
+        },
+        {
+          "key": "w7d4",
+          "label": "Day 4",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "more-legs",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Benched Step Up (R&L)", "Static Lunge (R&L)", "Side Lunge (R&L)", "Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Frog Bridge", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise"]
+        },
+        {
+          "key": "w7d5",
+          "label": "Day 5",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "arms",
+          "exercises": ["Supine Curl (seated or standing)", "Hammer Curl (seated or standing)", "Wide Curl (seated or standing)", "Seated Iso Curl (R&L)", "Skull Crusher", "Iso-Crusher (R&L) (flat or incline)", "Triceps Press", "Kickback (seated or standing)"]
+        },
         {"key": "w7d6-7", "label": "Days 6/7", "type": "recovery", "title": "Rest/Recovery or Check Out BODi"}
       ]
     },
     {
       "week": 8,
       "days": [
-        {"key": "w8d1", "label": "Day 1", "type": "training", "format": "LIFT/HIIT", "workout": "legs"},
-        {"key": "w8d2", "label": "Day 2", "type": "training", "format": "LIFT", "workout": "chest-back"},
-        {"key": "w8d3", "label": "Day 3", "type": "training", "format": "LIFT/HIIT", "workout": "shoulders"},
-        {"key": "w8d4", "label": "Day 4", "type": "training", "format": "LIFT", "workout": "more-legs"},
-        {"key": "w8d5", "label": "Day 5", "type": "training", "format": "LIFT/HIIT", "workout": "arms", "note": "Take your AFTER photos and measurements."},
+        {
+          "key": "w8d1",
+          "label": "Day 1",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "legs",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Benched Step Up (R&L)", "Static Lunge (R&L)", "Bulgarian Split Squat (R&L)", "Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Frog Bridge", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise"]
+        },
+        {
+          "key": "w8d2",
+          "label": "Day 2",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "chest-back",
+          "exercises": ["Flat Bench Fly", "Flat Bench Rotating Press", "Incline Bench Rotating Press", "Incline Bench Neutral Press", "Bent Over Row", "Incline Bench Supinated Single Row (R&L)", "Wide Raise (seated or standing)", "Flat Bench Pullover"]
+        },
+        {
+          "key": "w8d3",
+          "label": "Day 3",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "shoulders",
+          "exercises": ["Seated Overhead Press", "Seated Arm Opener", "Seated Lateral Raise", "Standing High Row", "Standing Upright Row", "Seated Front Raise", "Seated Reverse Raise", "Seated Trap Rotation"]
+        },
+        {
+          "key": "w8d4",
+          "label": "Day 4",
+          "type": "training",
+          "format": "LIFT",
+          "workout": "more-legs",
+          "exercises": ["Hanging Squat", "Front Loaded Narrow Squat", "Benched Step Up (R&L)", "Static Lunge (R&L)", "Bulgarian Split Squat (R&L)", "Stiff-Legged Deadlift", "Wide Leg Deadlift", "Single-Leg Deadlift (R&L)", "Sumo Squat", "Alt Stepping Front Lunge", "Bridge (feet on bench)", "Benched Hip Thruster (back on bench)", "Frog Bridge", "Calf Raise", "Pigeon Calf Raise", "Duck Calf Raise"]
+        },
+        {
+          "key": "w8d5",
+          "label": "Day 5",
+          "type": "training",
+          "format": "LIFT/HIIT",
+          "workout": "arms",
+          "note": "Take your AFTER photos and measurements.",
+          "exercises": ["Supine Curl (seated or standing)", "Hammer Curl (seated or standing)", "Wide Curl (seated or standing)", "Standing Rotating Curl", "Skull Crusher", "Iso-Crusher (R&L) (flat or incline)", "Triceps Press", "Kickback (seated or standing)"]
+        },
         {"key": "w8d6-7", "label": "Days 6/7", "type": "recovery", "title": "Rest/Recovery or Check Out BODi"}
       ]
     }

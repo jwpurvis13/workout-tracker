@@ -50,6 +50,35 @@ export function isPerSideName(name: string): boolean {
   return /\(r&l\)/i.test(name);
 }
 
+/** Exercise library to pick from: LIIFT MORE's tracker groups, or MAXBUILT exercises grouped by workout. */
+export function exerciseLibrary(program: Program): LibraryGroup[] {
+  if (program.exerciseLibrary) return program.exerciseLibrary;
+  const groups: LibraryGroup[] = [];
+  for (const w of Object.values(program.workouts)) {
+    const group = w.title.replace(/\s*\d+$/, '');
+    let g = groups.find((x) => x.group === group);
+    if (!g) groups.push((g = { group, exercises: [] }));
+    for (const e of w.exercises ?? []) if (!g.exercises.includes(e.name)) g.exercises.push(e.name);
+  }
+  return groups;
+}
+
+/** Library groups relevant to a day's workout. */
+export function pickerGroups(program: Program, day: ProgramDay): LibraryGroup[] {
+  if (program.exerciseLibrary) return suggestedGroups(program, day);
+  const group = (program.workouts[day.workout ?? '']?.title ?? '').replace(/\s*\d+$/, '');
+  return exerciseLibrary(program).filter((g) => g.group === group);
+}
+
+/** Per-side flag and weight label for an exercise name in a program. */
+export function exerciseInfo(program: Program, name: string): { perSide?: boolean; weightLabel?: string } {
+  for (const w of Object.values(program.workouts)) {
+    const e = w.exercises?.find((x) => x.name === name);
+    if (e) return { perSide: e.perSide, weightLabel: e.weightLabel };
+  }
+  return { perSide: isPerSideName(name) || undefined };
+}
+
 export function suggestedGroups(program: Program, day: ProgramDay): LibraryGroup[] {
   const groups = program.workouts[day.workout ?? '']?.muscleGroups ?? [];
   return (program.exerciseLibrary ?? []).filter((g) => groups.includes(g.group));

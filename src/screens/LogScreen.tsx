@@ -6,9 +6,9 @@ import {
   programName, sessionForDay, sessionToDraft,
 } from '../lib/logic';
 import { photoFor } from '../lib/photos';
-import { suggestedGroups } from '../lib/programs';
+import { exerciseInfo, exerciseLibrary, pickerGroups, suggestedGroups } from '../lib/programs';
 import { getState, setState, useAppState } from '../lib/store';
-import type { DayRef, Draft, DraftExercise, Session } from '../lib/types';
+import type { DayRef, Draft, DraftExercise, LibraryGroup, Session } from '../lib/types';
 import { workoutTitle } from '../lib/programs';
 import { dayHeading } from './ProgramsScreen';
 
@@ -22,6 +22,8 @@ export function LogScreen({ dayRef, session }: Props) {
   const draft = state.drafts[draftKey];
   const [error, setError] = useState('');
   const isLiift = program.id === 'liift-more';
+  const library = exerciseLibrary(program);
+  const fromLibrary = (name: string, rows: number): DraftExercise => ({ ...newExerciseDraft(name, rows), ...exerciseInfo(program, name) });
 
   useEffect(() => {
     if (completed) return;
@@ -94,18 +96,24 @@ export function LogScreen({ dayRef, session }: Props) {
       </label>
       <p className="small muted" role="status">Draft saved on this device · {logged} set{logged === 1 ? '' : 's'} logged</p>
 
-      {isLiift && <ExercisePicker dayRef={dayRef} draft={draft} onAdd={(name) =>
-        update((d) => ({ ...d, exercises: [...d.exercises, newExerciseDraft(name, program.defaultSetRows ?? 3)] }))} />}
+      <ExercisePicker dayRef={dayRef} draft={draft} onAdd={(name) =>
+        update((d) => ({ ...d, exercises: [...d.exercises, fromLibrary(name, program.defaultSetRows ?? 3)] }))} />
 
       {draft.exercises.map((ex, i) => (
         <ExerciseCard
           key={`${ex.name}-${i}`}
           exercise={ex}
           weightLabel={ex.weightLabel ?? program.weightLabel}
-          editable={isLiift}
+          editable={isLiift || ex.sets.every((s) => s.targetReps == null)}
           excludeSessionId={session?.id}
+          library={library}
+          taken={draft.exercises.map((e) => e.name)}
           onChange={(fn) => updateExercise(i, fn)}
-          onRemove={isLiift ? () => update((d) => ({ ...d, exercises: d.exercises.filter((_, j) => j !== i) })) : undefined}
+          onReplace={(name) => updateExercise(i, (e) => ({
+            ...fromLibrary(name, 0),
+            sets: e.sets.map((s) => ({ ...s, reps: '', weight: '' })),
+          }))}
+          onRemove={() => update((d) => ({ ...d, exercises: d.exercises.filter((_, j) => j !== i) }))}
         />
       ))}
 
@@ -139,8 +147,8 @@ function DayHeader({ dayRef, editing }: { dayRef: DayRef; editing?: boolean }) {
 function ExercisePicker({ dayRef, draft, onAdd }: { dayRef: DayRef; draft: Draft; onAdd: (name: string) => void }) {
   const [full, setFull] = useState(false);
   const [open, setOpen] = useState(draft.exercises.length === 0);
-  const suggested = suggestedGroups(dayRef.program, dayRef.day);
-  const groups = full ? dayRef.program.exerciseLibrary ?? [] : suggested;
+  const suggested = pickerGroups(dayRef.program, dayRef.day);
+  const groups = full ? exerciseLibrary(dayRef.program) : suggested;
   const added = new Set(draft.exercises.map((e) => e.name));
   return (
     <div className="picker">
@@ -150,7 +158,7 @@ function ExercisePicker({ dayRef, draft, onAdd }: { dayRef: DayRef; draft: Draft
       {open && (
         <>
           <p className="small muted">
-            {full ? 'Full LIIFT MORE library' : `Suggested from ${suggested.map((g) => g.group).join(', ')}`}
+            {full ? `Full ${dayRef.program.name} library` : `Suggested from ${suggested.map((g) => g.group).join(', ')}`}
           </p>
           {groups.map((g) => (
             <div key={g.group} className="picker-group">
@@ -178,11 +186,14 @@ interface CardProps {
   weightLabel: string;
   editable: boolean;
   excludeSessionId?: string;
+  library: LibraryGroup[];
+  taken: string[];
   onChange: (fn: (e: DraftExercise) => DraftExercise) => void;
-  onRemove?: () => void;
+  onReplace: (name: string) => void;
+  onRemove: () => void;
 }
 
-function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, onChange, onRemove }: CardProps) {
+function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, library, taken, onChange, onReplace, onRemove }: CardProps) {
   const state = useAppState();
   const last = lastEntry(state, exercise.key, excludeSessionId);
   const setField = (i: number, field: 'reps' | 'weight', value: string) =>
@@ -193,7 +204,22 @@ function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, onCha
     <article className="exercise" aria-label={exercise.name}>
       <div className="exercise-head">
         <h3>{exercise.name}</h3>
-        {onRemove && <button className="link danger" onClick={onRemove} aria-label={`Remove ${exercise.name}`}>Remove</button>}
+        <div className="exercise-actions">
+          <select
+            className="swap"
+            value=""
+            onChange={(e) => e.target.value && onReplace(e.target.value)}
+            aria-label={`Change ${exercise.name}`}
+          >
+            <option value="">Change</option>
+            {library.map((g) => (
+              <optgroup key={g.group} label={g.group}>
+                {g.exercises.filter((n) => !taken.includes(n)).map((n) => <option key={n} value={n}>{n}</option>)}
+              </optgroup>
+            ))}
+          </select>
+          <button className="link danger" onClick={onRemove} aria-label={`Remove ${exercise.name}`}>Remove</button>
+        </div>
       </div>
       <p className="small muted">
         Weight: {weightLabel}{exercise.perSide ? ' · Reps per side (R/L)' : ''}

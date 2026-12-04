@@ -3,6 +3,7 @@
   "name": "MAXBUILT",
   "sources": ["MAXBUILT_Workout-Calendar.pdf", "MAXBUILT_Dumbells.pdf"],
   "weightLabel": "lb per dumbbell",
+  "defaultSetRows": 4,
   "phases": [
     {
       "id": "phase-1",

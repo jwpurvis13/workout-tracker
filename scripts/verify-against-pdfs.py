@@ -74,6 +74,37 @@ def verify_liift_tracker(path, prog):
     for i, page in enumerate(doc):
         check(f"LIIFT MORE tracker page {i + 1}: 8 weeks x 3 sets", 24, sum(1 for t in lines(page) if t == "SET"))
 
+def verify_liift_defaults(path, prog):
+    """Each LIIFT MORE day's default exercises are its muscle groups' rows left unshaded for that week."""
+    zoom = 4
+    for pno, page in enumerate(pymupdf.open(path)):
+        pm = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
+        def shade(x, y):
+            return pm.samples[(int(y * zoom) * pm.width + int(x * zoom)) * pm.n]
+        weeks, rows = [], {}
+        for b in page.get_text("dict")["blocks"]:
+            for l in b.get("lines", []):
+                t = " ".join(s["text"].strip() for s in l["spans"]).strip()
+                x0, y0, x1, y1 = l["bbox"]
+                if t.startswith("WEEK"):
+                    weeks.append((x0 + x1) / 2)
+                elif 55 < x0 < 200 and t and not t.startswith("SET") and y0 > 90 and y1 < 600:
+                    rows[t] = (y0 + y1) / 2
+        weeks.sort()
+        for name, y in rows.items():
+            open_weeks = [n + 1 for n, wx in enumerate(weeks)
+                          if sorted(shade(wx + dx, y) for dx in (-22, -8, 8, 22))[1] > 220]
+            verify_liift_defaults.open_weeks[name] = open_weeks
+    lib = {g["group"]: g["exercises"] for g in prog["exerciseLibrary"]}
+    for w in prog["weeks"]:
+        for d in w["days"]:
+            if d["type"] != "training":
+                continue
+            groups = prog["workouts"][d["workout"]]["muscleGroups"]
+            expected = [e for g in groups for e in lib[g] if w["week"] in verify_liift_defaults.open_weeks.get(e, [])]
+            check(f"LIIFT MORE week {w['week']} {d['label']} default exercises", expected, d.get("exercises"))
+verify_liift_defaults.open_weeks = {}
+
 def verify_maxbuilt_calendar(path, prog):
     weeks, phase_of, phase, header = {}, {}, None, None
     for page in pymupdf.open(path):
@@ -138,6 +169,7 @@ liift = json.load(open(ROOT / "src/data/liift-more.json"))
 mb = json.load(open(ROOT / "src/data/maxbuilt.json"))
 verify_liift_calendar(args.liift_calendar, liift)
 verify_liift_tracker(args.liift_tracker, liift)
+verify_liift_defaults(args.liift_tracker, liift)
 verify_maxbuilt_calendar(args.maxbuilt_calendar, mb)
 verify_maxbuilt_tracker(args.maxbuilt_tracker, mb)
 passed = sum(ok for ok, _ in results)

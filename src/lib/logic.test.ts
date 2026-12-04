@@ -60,3 +60,27 @@ describe('backup', () => {
     expect(() => parseBackup('nope')).toThrow(/not valid JSON/);
   });
 });
+
+describe('LIIFT MORE default exercises', () => {
+  it('prefills the unshaded tracker exercises for that week with blank targets', () => {
+    const d1 = newDraft(findDay(liift, 'w1d1')!, '2026-12-01');
+    expect(d1.exercises.map((e) => e.name)).toEqual([
+      'Flat Bench Press', 'Flat Bench Neutral Press', 'Incline Bench Press', 'Incline Bench Fly',
+      'Supine Curl (seated or standing)', 'Hammer Curl (seated or standing)', 'Wide Curl (seated or standing)', 'Seated Iso Curl (R&L)',
+    ]);
+    expect(d1.exercises.every((e) => e.sets.length === 3 && e.sets.every((s) => s.targetReps === null))).toBe(true);
+    expect(d1.exercises.find((e) => e.name === 'Seated Iso Curl (R&L)')!.perSide).toBe(true);
+    const d2 = newDraft(findDay(liift, 'w2d1')!, '2026-12-08');
+    expect(d2.exercises.map((e) => e.name)).toContain('Flat Bench Fly');
+    expect(d2.exercises.map((e) => e.name)).not.toContain('Flat Bench Press');
+  });
+
+  it('editing a saved log does not add back defaults that were not logged', () => {
+    const ref = findDay(liift, 'w1d1')!;
+    const draft = newDraft(ref, '2026-12-01');
+    Object.assign(draft.exercises[0].sets[0], { reps: '10', weight: '30' });
+    const session = draftToSession(draft, ref);
+    expect(session.exercises).toHaveLength(1);
+    expect(sessionToDraft(session, ref).exercises.map((e) => e.name)).toEqual(['Flat Bench Press']);
+  });
+});

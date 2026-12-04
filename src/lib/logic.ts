@@ -49,20 +49,28 @@ export function newExerciseDraft(name: string, rows: number): DraftExercise {
   };
 }
 
-export function newDraft(ref: DayRef, date: string): Draft {
+/** Exercises with prescribed set targets (MAXBUILT). */
+export function prescribedExercises(ref: DayRef): DraftExercise[] {
   const workout = ref.program.workouts[ref.day.workout ?? ''];
-  const exercises: DraftExercise[] = (workout?.exercises ?? []).map((e) => ({
+  return (workout?.exercises ?? []).map((e) => ({
     name: e.name,
     key: exerciseKey(e.name),
     perSide: e.perSide,
     weightLabel: e.weightLabel,
     sets: e.sets.map((s) => draftSet(s.set, s.reps)),
   }));
+}
+
+export function newDraft(ref: DayRef, date: string): Draft {
+  const prescribed = prescribedExercises(ref);
+  const exercises = prescribed.length
+    ? prescribed
+    : (ref.day.exercises ?? []).map((name) => newExerciseDraft(name, ref.program.defaultSetRows ?? 3));
   return { date, exercises, updatedAt: new Date().toISOString() };
 }
 
 export function sessionToDraft(session: Session, ref?: DayRef): Draft {
-  const prescribed = ref ? newDraft(ref, session.date).exercises : [];
+  const prescribed = ref ? prescribedExercises(ref) : [];
   const fromSession: DraftExercise[] = session.exercises.map((e) => {
     const base = prescribed.find((p) => p.name === e.name);
     const rows = base ? base.sets.map((s) => ({ ...s })) : [];

@@ -33,14 +33,22 @@ test('LIIFT MORE: choose exercises, add/remove rows, draft survives refresh, fin
   await page.getByTestId('next-day').getByRole('button', { name: 'Log this workout' }).click();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('LIFT: Chest & Biceps');
-  await expect(page.getByText('Suggested from Chest, Biceps')).toBeVisible();
-  await expect(page.getByRole('button', { name: '+ Seated Lateral Raise' })).toHaveCount(0);
   await page.getByLabel('Date trained').fill('2026-12-01');
-  await page.getByRole('button', { name: '+ Flat Bench Press' }).click();
-  await page.getByRole('button', { name: '+ Hammer Curl (seated or standing)' }).click();
+  await expect(page.locator('article.exercise h3')).toHaveText([
+    'Flat Bench Press', 'Flat Bench Neutral Press', 'Incline Bench Press', 'Incline Bench Fly',
+    'Supine Curl (seated or standing)', 'Hammer Curl (seated or standing)', 'Wide Curl (seated or standing)', 'Seated Iso Curl (R&L)',
+  ]);
+  await page.getByRole('button', { name: '+ Add exercise' }).click();
+  await expect(page.getByText('Suggested from Chest, Biceps')).toBeVisible();
+  await expect(page.getByRole('button', { name: '✓ Flat Bench Press' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '+ Seated Lateral Raise' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Browse full library' }).click();
   await page.getByRole('button', { name: '+ Seated Lateral Raise' }).click();
   await page.getByRole('button', { name: 'Hide exercises' }).click();
+  await page.getByLabel('Change Incline Bench Fly').selectOption('Flat Bench Fly');
+  await expect(page.getByRole('article', { name: 'Flat Bench Fly', exact: true })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Incline Bench Fly', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Remove Wide Curl (seated or standing)' }).click();
 
   const press = page.getByRole('article', { name: 'Flat Bench Press', exact: true });
   await expect(press.locator('.set-row')).toHaveCount(3);
@@ -61,6 +69,8 @@ test('LIIFT MORE: choose exercises, add/remove rows, draft survives refresh, fin
   await expect(page.getByLabel('Date trained')).toHaveValue('2026-12-01');
   await expect(page.getByRole('article', { name: 'Flat Bench Press', exact: true }).getByLabel('Set 2 reps')).toHaveValue('10');
   await expect(page.getByRole('article', { name: 'Seated Lateral Raise' })).toHaveCount(0);
+  await expect(page.getByRole('article', { name: 'Flat Bench Fly', exact: true })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Wide Curl (seated or standing)' })).toHaveCount(0);
   await expect(page.getByText('4 sets logged')).toBeVisible();
 
   await page.getByRole('button', { name: 'Finish workout' }).click();
