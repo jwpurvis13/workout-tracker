@@ -11,7 +11,7 @@ function columnLabel(label: string): string {
 
 function recoveryText(day: ProgramDay): string {
   const title = day.title ?? 'Recovery';
-  return /rest\/recovery/i.test(title) ? 'Recovery' : title;
+  return /rest\/recovery/i.test(title) ? 'Rest' : title;
 }
 
 const SOFT_BREAKS: Record<string, string> = { Hamstrings: 'Ham\u00adstrings', Shoulders: 'Shoul\u00adders' };
