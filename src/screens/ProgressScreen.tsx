@@ -305,6 +305,11 @@ function StrengthOverview({ state }: { state: AppState }) {
     const ids = sameDay.get(p.session.date)!;
     return x(p.session.date) + (ids.indexOf(p.session.id) - (ids.length - 1) / 2) * 14;
   };
+  // Shrink each tap target to half the distance to its nearest point so overlapping targets can't hide a workout.
+  const hitR = (p: (typeof all)[number]) => {
+    const near = Math.min(...all.filter((q) => q !== p).map((q) => Math.hypot(px(q) - px(p), y(q.pct) - y(p.pct))));
+    return Math.max(4, Math.min(12, near / 2));
+  };
   const detail = all.find((p) => p.session.id === tapped);
 
   return (
@@ -340,7 +345,7 @@ function StrengthOverview({ state }: { state: AppState }) {
                 onClick={() => setTapped(p.session.id)}
                 aria-label={`${formatDate(p.session.date)} · ${d.program.name}: ${formatPercent(p.pct)}`}>
                 <circle cx={px(p)} cy={y(p.pct)} r={tapped === p.session.id ? 6 : 4} />
-                <circle cx={px(p)} cy={y(p.pct)} r={sameDay.get(p.session.date)!.length > 1 ? 7 : 12} className="hit" />
+                <circle cx={px(p)} cy={y(p.pct)} r={hitR(p)} className="hit" />
               </g>
             ))}
           </g>
