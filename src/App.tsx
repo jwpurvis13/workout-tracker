@@ -28,7 +28,9 @@ export function App() {
   const parts = path.split('/').filter(Boolean);
   const tab = parts[0] === 'edit' ? 'history' : parts[0];
 
-  useEffect(() => window.scrollTo(0, 0), [path]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [path]);
 
   let screen: JSX.Element;
   if (parts[0] === 'log' && parts[1] && parts[2]) {
