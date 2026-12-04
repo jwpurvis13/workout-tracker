@@ -1,0 +1,97 @@
+import { useRef, useState } from 'react';
+import { navigate } from '../App';
+import { parseBackup, serializeBackup } from '../lib/backup';
+import { formatDate, todayISO } from '../lib/dates';
+import { formatSet, programName, sortSessionsDesc } from '../lib/logic';
+import { getState, setState, useAppState } from '../lib/store';
+import type { ProgramId } from '../lib/types';
+
+export function HistoryScreen() {
+  const state = useAppState();
+  const [filter, setFilter] = useState<'all' | ProgramId>('all');
+  const [message, setMessage] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const sessions = sortSessionsDesc(state.sessions).filter((s) => filter === 'all' || s.programId === filter);
+
+  const remove = (id: string) => {
+    if (!window.confirm('Delete this workout log? The program day will be unchecked.')) return;
+    setState((s) => ({ ...s, sessions: s.sessions.filter((x) => x.id !== id) }));
+  };
+
+  const exportBackup = () => {
+    const blob = new Blob([serializeBackup(getState())], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `workout-tracker-backup-${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMessage('Backup downloaded.');
+  };
+
+  const restore = async (file: File) => {
+    try {
+      const restored = parseBackup(await file.text());
+      if (!window.confirm(`Replace all data on this device with the backup (${restored.sessions.length} workouts)?`)) return;
+      setState(() => restored);
+      setMessage(`Restored ${restored.sessions.length} workouts.`);
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  return (
+    <section>
+      <h1>History</h1>
+      <div className="segmented" role="tablist">
+        {(['all', 'liift-more', 'maxbuilt'] as const).map((id) => (
+          <button key={id} role="tab" aria-selected={filter === id} className={filter === id ? 'active' : ''} onClick={() => setFilter(id)}>
+            {id === 'all' ? 'All' : programName(id)}
+          </button>
+        ))}
+      </div>
+      {sessions.length === 0 && <p className="empty">No workouts logged yet.</p>}
+      {sessions.map((s) => (
+        <article key={s.id} className="history-item" aria-label={`${programName(s.programId)} ${s.title} ${s.date}`}>
+          <div className="history-head">
+            <div>
+              <span className={`badge ${s.programId}`}>{programName(s.programId)}</span>
+              <h3>{s.title}</h3>
+              <p className="small muted">{formatDate(s.date)} · Week {s.week} · {s.dayLabel}</p>
+            </div>
+            <div className="history-actions">
+              <button className="secondary" onClick={() => navigate(`/edit/${s.id}`)}>Edit</button>
+              <button className="link danger" onClick={() => remove(s.id)}>Delete</button>
+            </div>
+          </div>
+          <details>
+            <summary>{s.exercises.reduce((n, e) => n + e.sets.length, 0)} sets · {s.exercises.length} exercises</summary>
+            <ul className="set-list">
+              {s.exercises.map((e) => (
+                <li key={e.name}>
+                  <strong>{e.name}</strong>: {e.sets.map((x) => `S${x.setNumber} ${formatSet(x, e.perSide)}${x.targetReps ? ` (target ${x.targetReps})` : ''}`).join(', ')}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </article>
+      ))}
+
+      <div className="backup">
+        <h2>Backup</h2>
+        <p className="small muted">Your workouts are stored only in this browser. Export a backup regularly.</p>
+        <div className="actions">
+          <button className="secondary" onClick={exportBackup}>Export backup</button>
+          <label className="secondary file-btn">
+            Restore backup
+            <input ref={fileRef} type="file" accept="application/json,.json" aria-label="Restore backup file"
+              onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} />
+          </label>
+        </div>
+        {message && <p className="notice" role="status">{message}</p>}
+      </div>
+    </section>
+  );
+}
