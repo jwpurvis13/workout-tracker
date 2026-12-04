@@ -156,11 +156,11 @@ function SetComparisonView({ entries }: { entries: ExerciseEntry[] }) {
 }
 
 function ExerciseChart({ entries }: { entries: ExerciseEntry[] }) {
-  const [view, setView] = useState('1');
+  const setNumbers = setNumbersFor(entries);
+  const [view, setView] = useState(String(setNumbers[0] ?? HEAVIEST));
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [tapped, setTapped] = useState<string | null>(null);
-  const setNumbers = setNumbersFor(entries);
   const setNumber = view === HEAVIEST ? null : Number(view);
   const series = percentSeries(entries, setNumber == null ? (e) => topSet(e.exercise.sets) : bySetNumber(setNumber));
   const inRange = series.points.filter((p) => (!from || p.entry.session.date >= from) && (!to || p.entry.session.date <= to));
@@ -298,7 +298,19 @@ function StrengthOverview({ state }: { state: AppState }) {
   const w = 320, h = 200, left = 52, right = 28, top = 22, bottom = 26;
   const x = (date: string) => (t0 === t1 ? (left + w - right) / 2 : left + ((Date.parse(date) - t0) / (t1 - t0)) * (w - left - right));
   const y = (v: number) => top + ((max - v) / (max - min)) * (h - top - bottom);
-  const detail = data.flatMap((d) => d.points).find((p) => p.session.id === tapped);
+  // Spread workouts logged on the same date so each point can be tapped.
+  const sameDay = new Map<string, string[]>();
+  for (const p of all) sameDay.set(p.session.date, [...(sameDay.get(p.session.date) ?? []), p.session.id]);
+  const px = (p: (typeof all)[number]) => {
+    const ids = sameDay.get(p.session.date)!;
+    return x(p.session.date) + (ids.indexOf(p.session.id) - (ids.length - 1) / 2) * 14;
+  };
+  // Shrink each tap target to half the distance to its nearest point so overlapping targets can't hide a workout.
+  const hitR = (p: (typeof all)[number]) => {
+    const near = Math.min(...all.filter((q) => q !== p).map((q) => Math.hypot(px(q) - px(p), y(q.pct) - y(p.pct))));
+    return Math.max(4, Math.min(12, near / 2));
+  };
+  const detail = all.find((p) => p.session.id === tapped);
 
   return (
     <div className="chart-block overview">
@@ -326,14 +338,14 @@ function StrengthOverview({ state }: { state: AppState }) {
         {data.map((d) => (
           <g key={d.program.id} className={`series ${d.program.id}`}>
             {d.points.length > 1 && (
-              <polyline fill="none" strokeWidth={2.5} points={d.points.map((p) => `${x(p.session.date)},${y(p.pct)}`).join(' ')} />
+              <polyline fill="none" strokeWidth={2.5} points={d.points.map((p) => `${px(p)},${y(p.pct)}`).join(' ')} />
             )}
             {d.points.map((p) => (
               <g key={p.session.id} className={`point ${tapped === p.session.id ? 'selected' : ''}`} role="button"
                 onClick={() => setTapped(p.session.id)}
                 aria-label={`${formatDate(p.session.date)} · ${d.program.name}: ${formatPercent(p.pct)}`}>
-                <circle cx={x(p.session.date)} cy={y(p.pct)} r={tapped === p.session.id ? 6 : 4} />
-                <circle cx={x(p.session.date)} cy={y(p.pct)} r={12} className="hit" />
+                <circle cx={px(p)} cy={y(p.pct)} r={tapped === p.session.id ? 6 : 4} />
+                <circle cx={px(p)} cy={y(p.pct)} r={hitR(p)} className="hit" />
               </g>
             ))}
           </g>
