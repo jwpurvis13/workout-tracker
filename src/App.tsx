@@ -7,6 +7,7 @@ import { ProgramsScreen } from './screens/ProgramsScreen';
 import { LogScreen } from './screens/LogScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
+import { CalendarScreen } from './screens/CalendarScreen';
 
 export function navigate(path: string) {
   window.location.hash = path;
@@ -45,6 +46,9 @@ export function App() {
     screen = session && ref ? <LogScreen key={path} dayRef={ref} session={session} /> : <NotFound />;
   } else if (parts[0] === 'history') {
     screen = <HistoryScreen />;
+  } else if (parts[0] === 'calendar') {
+    const id = parts[1] === 'liift-more' || parts[1] === 'maxbuilt' ? (parts[1] as ProgramId) : undefined;
+    screen = <CalendarScreen key={path} programId={id} />;
   } else if (parts[0] === 'progress') {
     screen = <ProgressScreen />;
   } else {
@@ -57,6 +61,7 @@ export function App() {
       <nav className="tabbar" aria-label="Main">
         {[
           ['programs', 'Programs'],
+          ['calendar', 'Calendar'],
           ['log', 'Log Workout'],
           ['progress', 'Progress'],
           ['history', 'History'],

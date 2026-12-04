@@ -65,6 +65,11 @@ export function ProgramsScreen() {
         </div>
       )}
 
+      <div className="calendar-head">
+        <h2>Schedule</h2>
+        <a className="link-btn" href={`#/calendar/${program.id}`}>Full calendar view</a>
+      </div>
+
       <div className="calendar">
         {program.weeks.map((w) => {
           const phase = program.phases?.find((p) => p.weeks[0] === w.week);
