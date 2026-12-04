@@ -1,0 +1,569 @@
+{
+  "id": "maxbuilt",
+  "name": "MAXBUILT",
+  "sources": ["MAXBUILT_Workout-Calendar.pdf", "MAXBUILT_Dumbells.pdf"],
+  "weightLabel": "lb per dumbbell",
+  "defaultSetRows": 4,
+  "phases": [
+    {
+      "id": "phase-1",
+      "name": "Phase 1: Foundational Strength",
+      "weeks": [1, 2, 3]
+    },
+    {
+      "id": "phase-2",
+      "name": "Phase 2: Muscle Density Development",
+      "weeks": [4, 5, 6]
+    },
+    {
+      "id": "phase-3",
+      "name": "Phase 3: Maximum Growth",
+      "weeks": [7, 8, 9]
+    }
+  ],
+  "workouts": {
+    "chest-1": {
+      "title": "Chest 1",
+      "exercises": [
+        {
+          "name": "Bench Press",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Pullover",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Incline Bench Fly",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Incline Press",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Standing Squeeze Press",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    },
+    "arms-1": {
+      "title": "Arms 1",
+      "exercises": [
+        {
+          "name": "Incline Curl",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Dual Hammer Curl",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "1 1/2 Wide Curl",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Overhead Tricep Extension",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Close Grip Press",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    },
+    "back-1": {
+      "title": "Back 1",
+      "exercises": [
+        {
+          "name": "Close Grip Bent Over Row",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Pullover",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Bent Over Fly",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Incline Chest Supported Row",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Single Arm Dead Stop Row",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}],
+          "perSide": true
+        },
+        {
+          "name": "J Row",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}],
+          "perSide": true
+        }
+      ]
+    },
+    "shoulders-1": {
+      "title": "Shoulders 1",
+      "exercises": [
+        {
+          "name": "Single Arm Arnold Press",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}],
+          "perSide": true
+        },
+        {
+          "name": "Upright Row",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Lateral Raise",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Rear Delt Raise",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Front Raise",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Push Press",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    },
+    "legs-glutes-1": {
+      "title": "Legs & Glutes 1",
+      "exercises": [
+        {
+          "name": "Romanian Deadlift",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Alternating Squat Pull",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Bulgarian Split Squat",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Butterfly Glute Bridge",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Suitcase Squat",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Pulse Squat",
+          "sets": [{"set": 1, "reps": 8}, {"set": 2, "reps": 8}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    },
+    "chest-2": {
+      "title": "Chest 2",
+      "exercises": [
+        {
+          "name": "Incline Press",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Flat Bench Fly",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Reverse Grip Press",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Bench Press with Pulse",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Dual Raises",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        }
+      ]
+    },
+    "arms-2": {
+      "title": "Arms 2",
+      "exercises": [
+        {
+          "name": "Dual Curls",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Cross Body Hammer Curls",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Close Grip Curls",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Overhead Tricep Extension",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Bent Over Tricep Extension",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        }
+      ]
+    },
+    "back-2": {
+      "title": "Back 2",
+      "exercises": [
+        {
+          "name": "Single Arm Rows",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}],
+          "perSide": true
+        },
+        {
+          "name": "Pullover",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Dual Hip Flys",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Chest Supported Fly",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Underhand Row",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Rack Pulls",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        }
+      ]
+    },
+    "shoulders-2": {
+      "title": "Shoulders 2",
+      "exercises": [
+        {
+          "name": "Dual Arnold Press",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Front Raise",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Shoulder Press",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Lateral Raise",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Upright Row",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Rear Delt Fly",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        }
+      ]
+    },
+    "legs-glutes-2": {
+      "title": "Legs & Glutes 2",
+      "exercises": [
+        {
+          "name": "Sumo Squat",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Single Leg Kickstand Romanian Deadlift",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}],
+          "perSide": true
+        },
+        {
+          "name": "Dead Stop Squat Pulls",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Elevated Glute Bridge",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Goblet Bench Squat",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        },
+        {
+          "name": "Goblet Deep Squat",
+          "sets": [{"set": 1, "reps": 12}, {"set": 2, "reps": 12}, {"set": 3, "reps": 12}, {"set": 4, "reps": 12}]
+        }
+      ]
+    },
+    "chest-3": {
+      "title": "Chest 3",
+      "exercises": [
+        {
+          "name": "Pullover",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Incline Press",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Flat Bench Fly",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Rotating Press",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Crush Press",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    },
+    "arms-3": {
+      "title": "Arms 3",
+      "exercises": [
+        {
+          "name": "Bicep Curls",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Skull Crushers",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "M Curls",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Reciprocating Hammer Curls",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    },
+    "back-3": {
+      "title": "Back 3",
+      "exercises": [
+        {
+          "name": "Bent Over Fly",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Chest Supported Rows",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Dual Bent Over Row",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}]
+        },
+        {
+          "name": "Single Arm Dead Stop Row",
+          "sets": [{"set": 3, "reps": 8}, {"set": 4, "reps": 8}],
+          "perSide": true
+        },
+        {
+          "name": "Pullovers",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "J Rows",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}],
+          "perSide": true
+        },
+        {
+          "name": "Hip Fly",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    },
+    "shoulders-3": {
+      "title": "Shoulders 3",
+      "exercises": [
+        {
+          "name": "Upright Row",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Bent Over Rear Delt Fly",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Shoulder Press",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Front Raise",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Lateral Raise",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Arnold Press",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    },
+    "legs-glutes-3": {
+      "title": "Legs & Glutes 3",
+      "exercises": [
+        {
+          "name": "Goblet Squats",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}]
+        },
+        {
+          "name": "1 1/2 Goblet Squats",
+          "sets": [{"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Pulse Split Squat",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}],
+          "perSide": true
+        },
+        {
+          "name": "Bulgarian Split Squat",
+          "sets": [{"set": 3, "reps": 8}, {"set": 4, "reps": 8}],
+          "perSide": true
+        },
+        {
+          "name": "Alternating Squat Pulls",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}]
+        },
+        {
+          "name": "Single Arm Deadstop Squat Pull",
+          "sets": [{"set": 3, "reps": 8}, {"set": 4, "reps": 8}],
+          "perSide": true
+        },
+        {
+          "name": "Glute Bridge",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Suitcase Squat",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        },
+        {
+          "name": "Deep Sumo Squat",
+          "sets": [{"set": 1, "reps": 18}, {"set": 2, "reps": 18}, {"set": 3, "reps": 8}, {"set": 4, "reps": 8}]
+        }
+      ]
+    }
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "days": [
+        {"key": "w1d1", "label": "Monday", "type": "training", "workout": "chest-1"},
+        {"key": "w1d2", "label": "Tuesday", "type": "training", "workout": "arms-1"},
+        {"key": "w1d3", "label": "Wednesday", "type": "training", "workout": "back-1"},
+        {"key": "w1d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w1d5", "label": "Friday", "type": "training", "workout": "shoulders-1"},
+        {"key": "w1d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-1"},
+        {"key": "w1d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    },
+    {
+      "week": 2,
+      "days": [
+        {"key": "w2d1", "label": "Monday", "type": "training", "workout": "chest-1"},
+        {"key": "w2d2", "label": "Tuesday", "type": "training", "workout": "arms-1"},
+        {"key": "w2d3", "label": "Wednesday", "type": "training", "workout": "back-1"},
+        {"key": "w2d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w2d5", "label": "Friday", "type": "training", "workout": "shoulders-1"},
+        {"key": "w2d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-1"},
+        {"key": "w2d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    },
+    {
+      "week": 3,
+      "days": [
+        {"key": "w3d1", "label": "Monday", "type": "training", "workout": "chest-1"},
+        {"key": "w3d2", "label": "Tuesday", "type": "training", "workout": "arms-1"},
+        {"key": "w3d3", "label": "Wednesday", "type": "training", "workout": "back-1"},
+        {"key": "w3d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w3d5", "label": "Friday", "type": "training", "workout": "shoulders-1"},
+        {"key": "w3d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-1"},
+        {"key": "w3d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    },
+    {
+      "week": 4,
+      "days": [
+        {"key": "w4d1", "label": "Monday", "type": "training", "workout": "chest-2"},
+        {"key": "w4d2", "label": "Tuesday", "type": "training", "workout": "arms-2"},
+        {"key": "w4d3", "label": "Wednesday", "type": "training", "workout": "back-2"},
+        {"key": "w4d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w4d5", "label": "Friday", "type": "training", "workout": "shoulders-2"},
+        {"key": "w4d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-2"},
+        {"key": "w4d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    },
+    {
+      "week": 5,
+      "days": [
+        {"key": "w5d1", "label": "Monday", "type": "training", "workout": "chest-2"},
+        {"key": "w5d2", "label": "Tuesday", "type": "training", "workout": "arms-2"},
+        {"key": "w5d3", "label": "Wednesday", "type": "training", "workout": "back-2"},
+        {"key": "w5d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w5d5", "label": "Friday", "type": "training", "workout": "shoulders-2"},
+        {"key": "w5d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-2"},
+        {"key": "w5d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    },
+    {
+      "week": 6,
+      "days": [
+        {"key": "w6d1", "label": "Monday", "type": "training", "workout": "chest-2"},
+        {"key": "w6d2", "label": "Tuesday", "type": "training", "workout": "arms-2"},
+        {"key": "w6d3", "label": "Wednesday", "type": "training", "workout": "back-2"},
+        {"key": "w6d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w6d5", "label": "Friday", "type": "training", "workout": "shoulders-2"},
+        {"key": "w6d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-2"},
+        {"key": "w6d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    },
+    {
+      "week": 7,
+      "days": [
+        {"key": "w7d1", "label": "Monday", "type": "training", "workout": "chest-3"},
+        {"key": "w7d2", "label": "Tuesday", "type": "training", "workout": "arms-3"},
+        {"key": "w7d3", "label": "Wednesday", "type": "training", "workout": "back-3"},
+        {"key": "w7d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w7d5", "label": "Friday", "type": "training", "workout": "shoulders-3"},
+        {"key": "w7d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-3"},
+        {"key": "w7d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    },
+    {
+      "week": 8,
+      "days": [
+        {"key": "w8d1", "label": "Monday", "type": "training", "workout": "chest-3"},
+        {"key": "w8d2", "label": "Tuesday", "type": "training", "workout": "arms-3"},
+        {"key": "w8d3", "label": "Wednesday", "type": "training", "workout": "back-3"},
+        {"key": "w8d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w8d5", "label": "Friday", "type": "training", "workout": "shoulders-3"},
+        {"key": "w8d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-3"},
+        {"key": "w8d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    },
+    {
+      "week": 9,
+      "days": [
+        {"key": "w9d1", "label": "Monday", "type": "training", "workout": "chest-3"},
+        {"key": "w9d2", "label": "Tuesday", "type": "training", "workout": "arms-3"},
+        {"key": "w9d3", "label": "Wednesday", "type": "training", "workout": "back-3"},
+        {"key": "w9d4", "label": "Thursday", "type": "recovery", "title": "Rest or Abs"},
+        {"key": "w9d5", "label": "Friday", "type": "training", "workout": "shoulders-3"},
+        {"key": "w9d6", "label": "Saturday", "type": "training", "workout": "legs-glutes-3"},
+        {"key": "w9d7", "label": "Sunday", "type": "recovery", "title": "Rest or Abs"}
+      ]
+    }
+  ]
+}

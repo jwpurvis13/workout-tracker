@@ -1,0 +1,4 @@
+{
+  "_comment": "Map a source exercise name to another name so both are charted as one exercise. Names that differ only by case, plural -s, or (R&L) are merged automatically.",
+  "aliases": {}
+}
