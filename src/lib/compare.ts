@@ -1,6 +1,6 @@
-import { exerciseEntries, type ExerciseEntry } from './logic';
+import { exerciseEntries, sortSessionsDesc, type ExerciseEntry } from './logic';
 import { getProgram } from './programs';
-import type { AppState, SavedSet } from './types';
+import type { AppState, ProgramId, SavedSet, Session } from './types';
 
 export type CompareLabel =
   | 'Heavier'
@@ -125,3 +125,35 @@ export function formatPercent(pct: number): string {
   if (pct === 0) return '0%';
   return `${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`;
 }
+
+export interface OverviewPoint { session: Session; pct: number; sets: number }
+export interface ExerciseGain { key: string; name: string; pct: number; date: string }
+
+/**
+ * Program-wide strength gain: every exercise + set number keeps its own fixed baseline (first positive
+ * weight); each workout's point is the average % change across its weighted sets.
+ */
+export function strengthOverview(state: AppState, programId: ProgramId): { points: OverviewPoint[]; exercises: ExerciseGain[] } {
+  const baselines = new Map<string, number>();
+  const latest = new Map<string, ExerciseGain>();
+  const points: OverviewPoint[] = [];
+  const sessions = sortSessionsDesc(state.sessions).filter((s) => s.programId === programId).reverse();
+  for (const session of sessions) {
+    const all: number[] = [];
+    for (const ex of session.exercises) {
+      const pcts = ex.sets.flatMap((s) => {
+        if (s.weight == null || s.weight <= 0) return [];
+        const k = `${ex.key}#${s.setNumber}`;
+        if (!baselines.has(k)) baselines.set(k, s.weight);
+        return [percentChange(s.weight, baselines.get(k)!)];
+      });
+      if (pcts.length) latest.set(ex.key, { key: ex.key, name: ex.name, pct: average(pcts), date: session.date });
+      all.push(...pcts);
+    }
+    if (all.length) points.push({ session, pct: average(all), sets: all.length });
+  }
+  const exercises = [...latest.values()].sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name));
+  return { points, exercises };
+}
+
+const average = (xs: number[]) => Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10;

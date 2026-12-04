@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bySetNumber, compareEntries, compareSet, earlierWorkouts, formatChange, formatPercent, percentChange, percentSeries, setSeries, workoutsForExercise } from './compare';
+import { bySetNumber, compareEntries, compareSet, earlierWorkouts, formatChange, formatPercent, percentChange, strengthOverview, percentSeries, setSeries, workoutsForExercise } from './compare';
 import { draftToSession, newDraft, newExerciseDraft, type ExerciseEntry } from './logic';
 import { findDay, getProgram } from './programs';
 import { emptyState } from './store';
@@ -117,5 +117,29 @@ describe('weight change (%)', () => {
   it('formats percentages', () => {
     expect([percentChange(55, 50), percentChange(45, 50), percentChange(31, 30)]).toEqual([10, -10, 3.3]);
     expect([formatPercent(10), formatPercent(-10), formatPercent(0)]).toEqual(['+10%', '−10%', '0%']);
+  });
+});
+
+describe('strength gain overview', () => {
+  const sess = (id: string, programId: string, date: string, exercises: [string, SavedSet[]][]) =>
+    ({ id, programId, date, completedAt: date, dayKey: id, title: id, exercises: exercises.map(([key, sets]) => ({ name: key, key, sets })) });
+  const state = {
+    ...emptyState(),
+    sessions: [
+      sess('a', 'liift-more', '2026-11-02', [['curl', [set(1, 50, 8), set(2, 30, 8)]], ['dip', [set(1, null, 12)]]]),
+      sess('b', 'liift-more', '2026-11-09', [['curl', [set(1, 55, 8), set(2, 33, 8)]], ['dip', [set(1, 20, 12)]]]),
+      sess('m', 'maxbuilt', '2026-11-05', [['curl', [set(1, 10, 8)]]]),
+    ],
+  } as unknown as AppState;
+
+  it('averages each set against its own baseline, per program', () => {
+    const liift = strengthOverview(state, 'liift-more');
+    expect(liift.points.map((p) => [p.session.id, p.pct, p.sets])).toEqual([['a', 0, 2], ['b', 6.7, 3]]);
+    expect(liift.exercises.map((e) => [e.key, e.pct])).toEqual([['curl', 10], ['dip', 0]]);
+    expect(strengthOverview(state, 'maxbuilt').points.map((p) => p.pct)).toEqual([0]);
+  });
+
+  it('is empty without weighted sets', () => {
+    expect(strengthOverview({ ...emptyState(), sessions: [] }, 'liift-more').points).toEqual([]);
   });
 });

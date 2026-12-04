@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import {
   bySetNumber, compareEntries, earlierWorkouts, formatChange, formatPercent, percentSeries, setNumbersFor, weightLabelFor,
-  workoutsForExercise, type CompareLabel, type PercentPoint, type PercentSeries,
+  strengthOverview, workoutsForExercise, type CompareLabel, type PercentPoint, type PercentSeries,
 } from '../lib/compare';
 import { formatDate } from '../lib/dates';
 import { completionByWeek, formatSet, loggedExercises, programName, topSet, type ExerciseEntry } from '../lib/logic';
 import { PROGRAMS } from '../lib/programs';
 import { useAppState } from '../lib/store';
-import type { ProgramId } from '../lib/types';
+import type { AppState, ProgramId } from '../lib/types';
 
 const HEAVIEST = 'heaviest';
 const labelClass: Record<CompareLabel, string> = {
@@ -54,6 +54,9 @@ export function ProgressScreen() {
           </div>
         );
       })}
+
+      <h2>Strength gain overview</h2>
+      <StrengthOverview state={state} />
 
       <h2>Exercise history</h2>
       {!selected ? (
@@ -279,5 +282,88 @@ function PercentChart({ points, onTap, selected }: { points: PercentPoint[]; onT
         <text x={w - right} y={h - 8} textAnchor="end" className="axis">{formatDate(points[points.length - 1].entry.session.date)}</text>
       )}
     </svg>
+  );
+}
+
+function StrengthOverview({ state }: { state: AppState }) {
+  const [tapped, setTapped] = useState<string | null>(null);
+  const data = PROGRAMS.map((program) => ({ program, ...strengthOverview(state, program.id) })).filter((d) => d.points.length);
+  if (data.length === 0) return <p className="empty small" data-testid="overview-empty">Log a weighted set to start tracking.</p>;
+
+  const all = data.flatMap((d) => d.points);
+  const times = all.map((p) => Date.parse(p.session.date));
+  const t0 = Math.min(...times), t1 = Math.max(...times);
+  let max = Math.max(0, ...all.map((p) => p.pct)), min = Math.min(0, ...all.map((p) => p.pct));
+  if (max === min) { max = 10; min = -10; }
+  const w = 320, h = 200, left = 52, right = 16, top = 18, bottom = 26;
+  const x = (date: string) => (t0 === t1 ? (left + w - right) / 2 : left + ((Date.parse(date) - t0) / (t1 - t0)) * (w - left - right));
+  const y = (v: number) => top + ((max - v) / (max - min)) * (h - top - bottom);
+  const detail = data.flatMap((d) => d.points).find((p) => p.session.id === tapped);
+
+  return (
+    <div className="chart-block overview">
+      <p className="small muted">
+        Average weight change per workout. Each exercise and set number is measured against its own first weighted set (0%).
+      </p>
+      <ul className="legend">
+        {data.map((d) => (
+          <li key={d.program.id} data-testid={`overview-latest-${d.program.id}`}>
+            <span className={`swatch ${d.program.id}`} aria-hidden /> {d.program.name}{' '}
+            <strong>{formatPercent(d.points[d.points.length - 1].pct)}</strong>
+          </li>
+        ))}
+      </ul>
+      <svg className="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Strength gain (%) per workout">
+        <text className="axis axis-title" transform={`translate(12 ${(top + h - bottom) / 2}) rotate(-90)`} textAnchor="middle">
+          Strength gain (%)
+        </text>
+        {[...new Set([max, 0, min])].map((t) => (
+          <g key={t}>
+            <line x1={left} x2={w - right} y1={y(t)} y2={y(t)} className={t === 0 ? 'zero' : 'grid'} />
+            <text x={left - 4} y={y(t) + 3} textAnchor="end" className="axis">{formatPercent(t)}</text>
+          </g>
+        ))}
+        {data.map((d) => (
+          <g key={d.program.id} className={`series ${d.program.id}`}>
+            {d.points.length > 1 && (
+              <polyline fill="none" strokeWidth={2.5} points={d.points.map((p) => `${x(p.session.date)},${y(p.pct)}`).join(' ')} />
+            )}
+            {d.points.map((p) => (
+              <g key={p.session.id} className={`point ${tapped === p.session.id ? 'selected' : ''}`} role="button"
+                onClick={() => setTapped(p.session.id)}
+                aria-label={`${formatDate(p.session.date)} · ${d.program.name}: ${formatPercent(p.pct)}`}>
+                <circle cx={x(p.session.date)} cy={y(p.pct)} r={tapped === p.session.id ? 6 : 4} />
+                <circle cx={x(p.session.date)} cy={y(p.pct)} r={12} className="hit" />
+              </g>
+            ))}
+          </g>
+        ))}
+        <text x={left} y={h - 8} className="axis">{formatDate(all.reduce((a, b) => (a.session.date < b.session.date ? a : b)).session.date)}</text>
+        {t0 !== t1 && (
+          <text x={w - right} y={h - 8} textAnchor="end" className="axis">
+            {formatDate(all.reduce((a, b) => (a.session.date > b.session.date ? a : b)).session.date)}
+          </text>
+        )}
+      </svg>
+      {detail && (
+        <p className="notice small" data-testid="overview-detail">
+          {formatDate(detail.session.date)} · {programName(detail.session.programId)} {detail.session.title}: average{' '}
+          {formatPercent(detail.pct)} across {detail.sets} weighted {detail.sets === 1 ? 'set' : 'sets'}
+        </p>
+      )}
+      {data.map((d) => (
+        <div key={d.program.id}>
+          <h4>{d.program.name}: latest change by exercise</h4>
+          <ul className="gain-list">
+            {d.exercises.map((e) => (
+              <li key={e.key} data-testid={`gain-${d.program.id}`}>
+                <span>{e.name} <span className="small muted">· {formatDate(e.date)}</span></span>
+                <strong className={e.pct > 0 ? 'up' : e.pct < 0 ? 'down' : 'same'}>{formatPercent(e.pct)}</strong>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }

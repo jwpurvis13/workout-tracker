@@ -148,6 +148,23 @@ test('MAXBUILT point detail shows the prescribed-rep change', async () => {
   await page.screenshot({ path: `${shots}/11-percent-maxbuilt.png`, fullPage: true });
 });
 
+test('strength gain overview: one line per program, average % per workout, latest change by exercise', async () => {
+  await page.goto('/#/progress');
+  const overview = page.getByRole('img', { name: 'Strength gain (%) per workout' });
+  await expect(overview.locator('.axis-title')).toHaveText('Strength gain (%)');
+  await expect(overview.locator('.series.liift-more .point')).toHaveCount(7);
+  await expect(overview.locator('.series.maxbuilt .point')).toHaveCount(2);
+  await expect(page.getByTestId('overview-latest-liift-more')).toContainText('LIIFT MORE 0%');
+  await expect(page.getByTestId('overview-latest-maxbuilt')).toContainText('MAXBUILT +2.1%');
+  await overview.getByRole('button', { name: 'Nov 16, 2026 · LIIFT MORE: +11.1%' }).click();
+  await expect(page.getByTestId('overview-detail')).toContainText('average +11.1% across 5 weighted sets');
+  await expect(page.getByTestId('gain-liift-more')).toHaveText([/Flat Bench Press.*\+11\.1%/, /Hammer Curl.*0%/]);
+  await expect(page.getByTestId('gain-maxbuilt')).toHaveText([/Flat Bench Fly.*\+2\.1%/]);
+  await page.locator('.overview').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, -50));
+  await page.screenshot({ path: `${shots}/12-overview.png` });
+});
+
 test('MAXBUILT rep-target change is labelled as a different rep range, not a decline', async () => {
   await openExercise('Flat Bench Fly', 'MAXBUILT');
   await expect(page.getByLabel('Compare with').locator('option:checked')).toHaveText('Nov 20, 2026 · MAXBUILT · Chest 2 (previous)');
@@ -186,4 +203,6 @@ test('editing past sets updates the comparison and the chart', async () => {
   await openExercise('Hammer Curl');
   await expect(page.getByTestId('baseline')).toContainText('40 lb per dumbbell');
   await expect(chart().locator('.point-label')).toHaveText(['0%', '+37.5%', '+12.5%', '+25%']);
+  await page.goto('/#/progress');
+  await expect(page.getByTestId('gain-liift-more')).toHaveText([/Hammer Curl.*\+12\.5%/, /Flat Bench Press.*\+11\.1%/]);
 });

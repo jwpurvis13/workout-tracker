@@ -126,3 +126,15 @@ input, select { font: inherit; font-size: 16px; padding: 10px; border: 1px solid
 .point-detail { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; }
 .point-detail dt { font-weight: 700; }
 .point-detail dd { margin: 0; }
+.chart .series.liift-more polyline { stroke: var(--liift); }
+.chart .series.liift-more circle:not(.hit) { fill: var(--liift); }
+.chart .series.maxbuilt polyline { stroke: var(--max); }
+.chart .series.maxbuilt circle:not(.hit) { fill: var(--max); }
+.legend { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .9rem; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.swatch.liift-more { background: var(--liift); }
+.swatch.maxbuilt { background: var(--max); }
+.gain-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.gain-list li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.gain-list .up { color: var(--ok); }
+.gain-list .down { color: #a1271a; }
