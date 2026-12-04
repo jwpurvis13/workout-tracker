@@ -3,7 +3,7 @@ import poseThumb from '../assets/photos/pose-thumb.webp';
 
 export interface Photo { src: string; thumb: string; alt: string }
 
-const POSE: Photo = { src: pose, thumb: poseThumb, alt: 'Bodybuilder in a front double biceps pose' };
+const POSE: Photo = { src: pose, thumb: poseThumb, alt: 'Arnold Schwarzenegger in a front double biceps pose, 1974' };
 
 /** Header photo for a workout. Credits: src/assets/photos/CREDITS.md */
 export function photoFor(_title: string): Photo {
