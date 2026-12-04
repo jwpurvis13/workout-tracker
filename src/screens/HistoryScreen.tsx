@@ -67,7 +67,7 @@ export function HistoryScreen() {
             </div>
           </div>
           <details>
-            <summary>{s.exercises.reduce((n, e) => n + e.sets.length, 0)} sets · {s.exercises.length} exercises</summary>
+            <summary>{plural(s.exercises.reduce((n, e) => n + e.sets.length, 0), 'set')} · {plural(s.exercises.length, 'exercise')}</summary>
             <ul className="set-list">
               {s.exercises.map((e) => (
                 <li key={e.name}>
@@ -94,4 +94,8 @@ export function HistoryScreen() {
       </div>
     </section>
   );
+}
+
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
