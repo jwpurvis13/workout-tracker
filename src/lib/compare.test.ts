@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { compareEntries, compareSet, earlierWorkouts, formatChange, setSeries, workoutsForExercise } from './compare';
-import { draftToSession, newDraft, newExerciseDraft } from './logic';
+import { bySetNumber, compareEntries, compareSet, earlierWorkouts, formatChange, formatPercent, percentChange, percentSeries, setSeries, workoutsForExercise } from './compare';
+import { draftToSession, newDraft, newExerciseDraft, type ExerciseEntry } from './logic';
 import { findDay, getProgram } from './programs';
 import { emptyState } from './store';
 import type { AppState, SavedSet } from './types';
@@ -86,5 +86,36 @@ describe('workout comparison', () => {
 
   it('builds a chronological series for one set position', () => {
     expect(setSeries(entries, 2).map((p) => `${p.set.weight}x${p.set.reps}`)).toEqual(['45x8', '50x8', '50x10']);
+  });
+});
+
+describe('weight change (%)', () => {
+  const entry = (date: string, sets: SavedSet[]) =>
+    ({ session: { id: date, date, completedAt: date, programId: 'liift-more' }, exercise: { name: 'X', key: 'x', sets } }) as unknown as ExerciseEntry;
+  // newest first, like workoutsForExercise
+  const series = [
+    entry('2026-11-23', [set(1, 45, 8), set(2, 30, 10)]),
+    entry('2026-11-16', [set(2, 33, 9)]),
+    entry('2026-11-09', [set(1, 55, 8), set(2, 30, 8)]),
+    entry('2026-11-02', [set(1, 50, 8), set(2, null, 8)]),
+    entry('2026-10-26', [set(1, 0, 8)]),
+  ];
+
+  it('uses the first positive weight as a fixed 0% baseline per set number', () => {
+    const s1 = percentSeries(series, bySetNumber(1));
+    expect(s1.baseline?.entry.session.date).toBe('2026-11-02');
+    expect(s1.points.map((p) => p.pct)).toEqual([null, 0, 10, null, -10]);
+    const s2 = percentSeries(series, bySetNumber(2));
+    expect(s2.baseline?.entry.session.date).toBe('2026-11-09');
+    expect(s2.points.map((p) => p.pct)).toEqual([null, null, 0, 10, 0]);
+  });
+
+  it('has no baseline until a weighted set is logged', () => {
+    expect(percentSeries([entry('2026-11-02', [set(1, null, 12)])], bySetNumber(1)).baseline).toBeUndefined();
+  });
+
+  it('formats percentages', () => {
+    expect([percentChange(55, 50), percentChange(45, 50), percentChange(31, 30)]).toEqual([10, -10, 3.3]);
+    expect([formatPercent(10), formatPercent(-10), formatPercent(0)]).toEqual(['+10%', '−10%', '0%']);
   });
 });

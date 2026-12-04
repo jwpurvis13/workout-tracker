@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import {
-  compareEntries, earlierWorkouts, formatChange, setNumbersFor, setSeries, weightLabelFor, workoutsForExercise,
-  type CompareLabel,
+  bySetNumber, compareEntries, earlierWorkouts, formatChange, formatPercent, percentSeries, setNumbersFor, weightLabelFor,
+  workoutsForExercise, type CompareLabel, type PercentPoint, type PercentSeries,
 } from '../lib/compare';
 import { formatDate } from '../lib/dates';
 import { completionByWeek, formatSet, loggedExercises, programName, topSet, type ExerciseEntry } from '../lib/logic';
 import { PROGRAMS } from '../lib/programs';
 import { useAppState } from '../lib/store';
-import type { SavedSet } from '../lib/types';
+import type { ProgramId } from '../lib/types';
 
 const HEAVIEST = 'heaviest';
 const labelClass: Record<CompareLabel, string> = {
@@ -24,10 +24,14 @@ const workoutLabel = (e: ExerciseEntry) => `${formatDate(e.session.date)} · ${p
 
 export function ProgressScreen() {
   const state = useAppState();
-  const exercises = loggedExercises(state);
+  const logged = PROGRAMS.filter((p) => state.sessions.some((s) => s.programId === p.id && s.exercises.length));
+  const [programId, setProgramId] = useState<ProgramId | ''>('');
+  const program = logged.find((p) => p.id === programId) ?? logged[0];
+  const exercises = program ? loggedExercises({ ...state, sessions: state.sessions.filter((s) => s.programId === program.id) }) : [];
   const [key, setKey] = useState('');
   const selected = exercises.find((e) => e.key === key) ?? exercises[0];
-  const entries = selected ? workoutsForExercise(state, selected.key) : [];
+  const entries = selected ? workoutsForExercise(state, selected.key).filter((e) => e.session.programId === program!.id) : [];
+  const viewKey = `${program?.id}-${selected?.key}`;
 
   return (
     <section>
@@ -57,13 +61,19 @@ export function ProgressScreen() {
       ) : (
         <>
           <label className="field">
+            <span>Program</span>
+            <select value={program!.id} onChange={(e) => { setProgramId(e.target.value as ProgramId); setKey(''); }} aria-label="Program">
+              {logged.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+          <label className="field">
             <span>Exercise</span>
             <select value={selected.key} onChange={(e) => setKey(e.target.value)} aria-label="Exercise">
               {exercises.map((e) => <option key={e.key} value={e.key}>{e.name}</option>)}
             </select>
           </label>
-          <SetComparisonView key={`cmp-${selected.key}`} entries={entries} />
-          <ExerciseChart key={`chart-${selected.key}`} entries={entries} />
+          <SetComparisonView key={`cmp-${viewKey}`} entries={entries} />
+          <ExerciseChart key={`chart-${viewKey}`} entries={entries} />
         </>
       )}
     </section>
@@ -142,54 +152,61 @@ function SetComparisonView({ entries }: { entries: ExerciseEntry[] }) {
   );
 }
 
-interface ChartPoint { id: string; entry: ExerciseEntry; set: SavedSet }
-
 function ExerciseChart({ entries }: { entries: ExerciseEntry[] }) {
-  const [view, setView] = useState(HEAVIEST);
+  const [view, setView] = useState('1');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [tapped, setTapped] = useState<string | null>(null);
   const setNumbers = setNumbersFor(entries);
   const setNumber = view === HEAVIEST ? null : Number(view);
-  const points: ChartPoint[] = setNumber == null
-    ? [...entries].reverse().flatMap((e) => {
-        const set = topSet(e.exercise.sets);
-        return set ? [{ id: e.session.id, entry: e, set }] : [];
-      })
-    : setSeries(entries, setNumber).map((p) => ({ id: p.session.id, entry: p, set: p.set }));
-  const [tapped, setTapped] = useState<string | null>(null);
-  const detail = points.find((p) => p.id === tapped);
+  const series = percentSeries(entries, setNumber == null ? (e) => topSet(e.exercise.sets) : bySetNumber(setNumber));
+  const inRange = series.points.filter((p) => (!from || p.entry.session.date >= from) && (!to || p.entry.session.date <= to));
+  const detail = inRange.find((p) => p.entry.session.id === tapped && p.pct != null);
+  const setName = setNumber == null ? 'Heaviest set' : `Set ${setNumber}`;
+  const unit = entries[0] ? weightLabelFor(entries[0]) : 'lb';
 
   return (
     <div className="chart-block">
-      <h3>Over time</h3>
+      <h3>Weight change over time</h3>
       <label className="field">
-        <span>Chart</span>
+        <span>Set</span>
         <select value={view} onChange={(e) => { setView(e.target.value); setTapped(null); }} aria-label="Chart set">
-          <option value={HEAVIEST}>Heaviest set per session</option>
           {setNumbers.map((n) => <option key={n} value={n}>Set {n}</option>)}
+          <option value={HEAVIEST}>Heaviest set per session</option>
         </select>
       </label>
-      <Chart points={points} onTap={setTapped} selected={tapped} />
-      {detail && (
-        <p className="notice small" data-testid="point-detail">
-          {formatDate(detail.entry.session.date)} · {programName(detail.entry.session.programId)} {detail.entry.session.title} · Set{' '}
-          {detail.set.setNumber}: {formatSet(detail.set, detail.entry.exercise.perSide)}
-          {detail.set.targetReps ? ` (target ${detail.set.targetReps})` : ''}
-        </p>
+      <div className="range">
+        <label className="field"><span>From</span><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From date" /></label>
+        <label className="field"><span>To</span><input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="To date" /></label>
+        {(from || to) && <button type="button" className="link" onClick={() => { setFrom(''); setTo(''); }}>All dates</button>}
+      </div>
+      {!series.baseline ? (
+        <p className="empty small" data-testid="no-baseline">Log a weighted set to start tracking.</p>
+      ) : (
+        <>
+          <p className="small muted" data-testid="baseline">
+            Baseline (0%): {setName} {series.baseline.set.weight} {unit} on {formatDate(series.baseline.entry.session.date)}
+          </p>
+          <PercentChart points={inRange} onTap={setTapped} selected={tapped} />
+          {detail && <PointDetail point={detail} baseline={series.baseline} setName={setName} unit={unit} />}
+        </>
       )}
       <table className="history-table">
         <thead>
-          <tr><th>Date</th><th>Program</th><th>{setNumber == null ? 'Heaviest set' : `Set ${setNumber}`}</th></tr>
+          <tr><th>Date</th><th>Program</th><th>{setName}</th></tr>
         </thead>
         <tbody>
-          {[...points].reverse().map((p) => (
-            <tr key={p.id}>
+          {[...inRange].reverse().filter((p) => p.set).map((p) => (
+            <tr key={p.entry.session.id}>
               <td>{formatDate(p.entry.session.date)}</td>
               <td>
                 <span className={`badge ${p.entry.session.programId}`}>{programName(p.entry.session.programId)}</span>
                 <div className="small muted">{p.entry.session.title} · {p.entry.exercise.name}</div>
               </td>
               <td>
-                <strong>{formatSet(p.set, p.entry.exercise.perSide)}</strong>
-                {p.set.targetReps ? <span className="small muted"> (target {p.set.targetReps})</span> : null}
+                <strong>{formatSet(p.set!, p.entry.exercise.perSide)}</strong>
+                {p.set!.targetReps ? <span className="small muted"> (target {p.set!.targetReps})</span> : null}
+                {p.pct != null && <span className="small muted"> · {formatPercent(p.pct)}</span>}
                 <div className="small muted">
                   All sets: {p.entry.exercise.sets.map((s) => formatSet(s, p.entry.exercise.perSide)).join(', ')}
                 </div>
@@ -202,31 +219,64 @@ function ExerciseChart({ entries }: { entries: ExerciseEntry[] }) {
   );
 }
 
-function Chart({ points, onTap, selected }: { points: ChartPoint[]; onTap: (id: string) => void; selected: string | null }) {
-  const plotted = points.filter((p) => p.set.weight != null);
-  if (plotted.length === 0) return <p className="empty small">No weights logged for this view.</p>;
-  const values = plotted.map((p) => p.set.weight!);
-  const w = 320, h = 160, pad = 30;
-  const max = Math.max(...values), min = Math.min(...values);
-  const span = max - min || 1;
-  const x = (i: number) => (values.length === 1 ? w / 2 : pad + (i * (w - pad * 2)) / (values.length - 1));
-  const y = (v: number) => (min === max ? h / 2 : h - pad - ((v - min) / span) * (h - pad * 2 - 14));
+function PointDetail({ point, baseline, setName, unit }:
+  { point: PercentPoint; baseline: NonNullable<PercentSeries['baseline']>; setName: string; unit: string }) {
+  const { entry, set } = point;
+  const from = baseline.set.targetReps, now = set!.targetReps;
+  const prescribed = now == null ? null
+    : from == null ? `${now} reps`
+      : from === now ? `${now} reps (same as baseline)` : `${from} → ${now} reps (changed since baseline)`;
   return (
-    <svg className="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Logged weight per session">
-      <text x={4} y={y(max) + 4} className="axis">{max} lb</text>
-      {min !== max && <text x={4} y={y(min) + 4} className="axis">{min} lb</text>}
-      <polyline fill="none" strokeWidth={2.5} points={values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
-      {plotted.map((p, i) => (
-        <g key={p.id} className={`point ${selected === p.id ? 'selected' : ''}`} onClick={() => onTap(p.id)} role="button"
-          aria-label={`${formatDate(p.entry.session.date)}: ${formatSet(p.set)}`}>
-          <circle cx={x(i)} cy={y(values[i])} r={selected === p.id ? 6 : 4} />
-          <circle cx={x(i)} cy={y(values[i])} r={14} className="hit" />
-          <text x={x(i)} y={y(values[i]) - 9} textAnchor="middle" className="point-label">×{p.set.reps}</text>
+    <dl className="notice small point-detail" data-testid="point-detail">
+      <dt>Date</dt><dd>{formatDate(entry.session.date)} · {programName(entry.session.programId)} {entry.session.title} · {setName}</dd>
+      <dt>Baseline</dt><dd>{baseline.set.weight} {unit} ({formatDate(baseline.entry.session.date)})</dd>
+      <dt>Actual</dt><dd>{set!.weight} {unit} × {set!.reps} reps{entry.exercise.perSide ? ' per side' : ''}</dd>
+      <dt>Change</dt><dd>{formatPercent(point.pct!)}</dd>
+      {prescribed && <><dt>Prescribed</dt><dd>{prescribed}</dd></>}
+    </dl>
+  );
+}
+
+function PercentChart({ points, onTap, selected }: { points: PercentPoint[]; onTap: (id: string) => void; selected: string | null }) {
+  const values = points.flatMap((p) => (p.pct == null ? [] : [p.pct]));
+  if (values.length === 0) return <p className="empty small">No weighted sets in this date range.</p>;
+  const w = 320, h = 200, left = 52, right = 16, top = 18, bottom = 26;
+  let max = Math.max(0, ...values), min = Math.min(0, ...values);
+  if (max === min) { max = 10; min = -10; }
+  const x = (i: number) => (points.length === 1 ? (left + w - right) / 2 : left + (i * (w - left - right)) / (points.length - 1));
+  const y = (v: number) => top + ((max - v) / (max - min)) * (h - top - bottom);
+  const segments: string[][] = [[]];
+  points.forEach((p, i) => {
+    if (p.pct == null) segments.push([]);
+    else segments[segments.length - 1].push(`${x(i)},${y(p.pct)}`);
+  });
+  const ticks = [...new Set([max, 0, min])];
+  return (
+    <svg className="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Weight change (%) per session">
+      <text className="axis axis-title" transform={`translate(12 ${(top + h - bottom) / 2}) rotate(-90)`} textAnchor="middle">
+        Weight change (%)
+      </text>
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={left} x2={w - right} y1={y(t)} y2={y(t)} className={t === 0 ? 'zero' : 'grid'} />
+          <text x={left - 4} y={y(t) + 3} textAnchor="end" className="axis" data-testid={t === 0 ? 'zero-tick' : undefined}>
+            {formatPercent(t)}
+          </text>
         </g>
       ))}
-      <text x={pad} y={h - 6} className="axis">{formatDate(plotted[0].entry.session.date)}</text>
-      {plotted.length > 1 && (
-        <text x={w - pad} y={h - 6} textAnchor="end" className="axis">{formatDate(plotted[plotted.length - 1].entry.session.date)}</text>
+      {segments.filter((s) => s.length > 1).map((s, i) => <polyline key={i} fill="none" strokeWidth={2.5} points={s.join(' ')} />)}
+      {points.map((p, i) => p.pct == null ? null : (
+        <g key={p.entry.session.id} className={`point ${selected === p.entry.session.id ? 'selected' : ''}`} role="button"
+          onClick={() => onTap(p.entry.session.id)}
+          aria-label={`${formatDate(p.entry.session.date)}: ${formatPercent(p.pct)}, ${formatSet(p.set!)}`}>
+          <circle cx={x(i)} cy={y(p.pct)} r={selected === p.entry.session.id ? 6 : 4} />
+          <circle cx={x(i)} cy={y(p.pct)} r={14} className="hit" />
+          <text x={x(i)} y={y(p.pct) - 9} textAnchor="middle" className="point-label">{formatPercent(p.pct)}</text>
+        </g>
+      ))}
+      <text x={left} y={h - 8} className="axis">{formatDate(points[0].entry.session.date)}</text>
+      {points.length > 1 && (
+        <text x={w - right} y={h - 8} textAnchor="end" className="axis">{formatDate(points[points.length - 1].entry.session.date)}</text>
       )}
     </svg>
   );

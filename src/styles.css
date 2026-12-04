@@ -118,3 +118,11 @@ input, select { font: inherit; font-size: 16px; padding: 10px; border: 1px solid
 .chart .hit { fill: transparent; }
 .chart .point.selected circle:not(.hit) { fill: var(--ink); }
 .chart .point-label { font-size: 10px; font-weight: 700; fill: var(--ink); }
+.range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+.range .link { grid-column: 1 / -1; justify-self: start; }
+.chart line.grid { stroke: var(--line); }
+.chart line.zero { stroke: var(--muted); stroke-dasharray: 4 3; }
+.chart .axis-title { font-weight: 600; }
+.point-detail { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; }
+.point-detail dt { font-weight: 700; }
+.point-detail dd { margin: 0; }

@@ -2,11 +2,16 @@ import { devices, expect, test, type Page } from '@playwright/test';
 const shots = 'test-results/screens';
 const mobile = { ...devices['Pixel 7'], baseURL: 'http://localhost:5173' };
 
-type Row = [programId: 'liift-more' | 'maxbuilt', dayKey: string, date: string, name: string, sets: [number, number][]];
+type Row = [programId: 'liift-more' | 'maxbuilt', dayKey: string, date: string, name: string, sets: [number | null, number][]];
 const seedRows: Row[] = [
   ['liift-more', 'w1d1', '2026-11-02', 'Flat Bench Press', [[45, 8], [45, 8], [45, 8], [45, 8]]],
   ['liift-more', 'w2d1', '2026-11-09', 'Flat Bench Press', [[50, 8], [50, 8], [50, 8], [50, 8]]],
   ['liift-more', 'w3d1', '2026-11-16', 'Flat Bench Press', [[55, 8], [50, 10], [45, 8], [55, 6], [50, 8]]],
+  ['liift-more', 'w1d3', '2026-11-04', 'Hammer Curl', [[50, 10], [30, 10]]],
+  ['liift-more', 'w2d3', '2026-11-11', 'Hammer Curl', [[55, 8], [35, 10]]],
+  ['liift-more', 'w3d3', '2026-11-18', 'Hammer Curl', [[45, 12]]],
+  ['liift-more', 'w4d3', '2026-11-25', 'Hammer Curl', [[50, 10], [30, 12]]],
+  ['liift-more', 'w4d1', '2026-11-23', 'Bench Dip', [[null, 15], [null, 12]]],
   ['maxbuilt', 'w6d1', '2026-11-20', 'Flat Bench Fly', [[30, 12], [30, 12], [40, 12], [35, 12]]],
   ['maxbuilt', 'w7d1', '2026-11-27', 'Flat Bench Fly', [[25, 18], [30, 18], [50, 8], [35, 8]]],
 ];
@@ -22,7 +27,7 @@ async function seed(p: Page) {
       let draft = logic.newDraft(ref, date);
       if (programId === 'liift-more') draft = { ...draft, exercises: [logic.newExerciseDraft(name, sets.length)] };
       const ex = draft.exercises.find((e: { name: string }) => e.name === name);
-      sets.forEach(([w, r], i) => Object.assign(ex.sets[i], { weight: String(w), reps: String(r) }));
+      sets.forEach(([w, r], i) => Object.assign(ex.sets[i], { weight: w == null ? '' : String(w), reps: String(r) }));
       return logic.draftToSession(draft, ref, undefined, new Date(`${date}T18:00:00Z`));
     });
     localStorage.setItem(store.STORAGE_KEY, JSON.stringify({ ...store.emptyState(), sessions }));
@@ -48,8 +53,9 @@ async function expectRow(n: number, label: string, prev: string, cur: string, ch
   if (change) await expect(row(n).getByTestId('change')).toHaveText(change);
 }
 
-async function openExercise(name: string) {
+async function openExercise(name: string, program = 'LIIFT MORE') {
   await page.goto('/#/progress');
+  await page.getByLabel('Program', { exact: true }).selectOption({ label: program });
   await page.getByLabel('Exercise', { exact: true }).selectOption({ label: name });
 }
 
@@ -80,26 +86,70 @@ test('longer-term comparison against an older workout', async () => {
   await expectRow(1, 'Heavier', '45 lb × 8', '50 lb × 8');
 });
 
-test('set selector charts one set position with actual reps; heaviest view kept', async () => {
-  await openExercise('Flat Bench Press');
-  const chart = page.getByRole('img', { name: 'Logged weight per session' });
-  await expect(page.getByLabel('Chart set').locator('option:checked')).toHaveText('Heaviest set per session');
-  await expect(chart.locator('.point-label')).toHaveText(['×8', '×8', '×8']);
+const chart = () => page.getByRole('img', { name: 'Weight change (%) per session' });
+
+test('weight change (%) chart: 50 → 55 → 45 lb plots 0%, +10%, −10%; Set 2 uses its own baseline', async () => {
+  await openExercise('Hammer Curl');
+  await expect(page.getByLabel('Chart set').locator('option:checked')).toHaveText('Set 1');
+  await expect(chart().locator('.axis-title')).toHaveText('Weight change (%)');
+  await expect(page.getByTestId('baseline')).toHaveText('Baseline (0%): Set 1 50 lb per dumbbell on Nov 4, 2026');
+  await expect(chart().locator('.point-label')).toHaveText(['0%', '+10%', '−10%', '0%']);
+  const y = async (name: string) => Number(await chart().getByRole('button', { name }).locator('circle').first().getAttribute('cy'));
+  const zero = Number(await chart().locator('line.zero').getAttribute('y1'));
+  expect(await y('Nov 4, 2026: 0%, 50 lb × 10')).toBe(zero);
+  expect(await y('Nov 11, 2026: +10%, 55 lb × 8')).toBeLessThan(zero);
+  expect(await y('Nov 18, 2026: −10%, 45 lb × 12')).toBeGreaterThan(zero);
+
+  await chart().getByRole('button', { name: /Nov 11, 2026/ }).click();
+  const detail = page.getByTestId('point-detail');
+  await expect(detail).toContainText('Nov 11, 2026');
+  await expect(detail).toContainText('Baseline50 lb per dumbbell (Nov 4, 2026)');
+  await expect(detail).toContainText('Actual55 lb per dumbbell × 8 reps');
+  await expect(detail).toContainText('Change+10%');
+  await chart().scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await page.screenshot({ path: `${shots}/09-percent-set1.png` });
+
   await page.getByLabel('Chart set').selectOption({ label: 'Set 2' });
-  await expect(chart.locator('.point-label')).toHaveText(['×8', '×8', '×10']);
-  await expect(page.locator('.history-table thead')).toContainText('Set 2');
-  await expect(page.locator('.history-table tbody tr').first()).toContainText('50 lb × 10');
-  await page.getByLabel('Chart set').selectOption({ label: 'Set 5' });
-  await expect(chart.locator('.point-label')).toHaveText(['×8']);
-  await page.getByLabel('Chart set').selectOption({ label: 'Set 1' });
-  await chart.getByRole('button', { name: 'Nov 16, 2026: 55 lb × 8' }).click();
-  await expect(page.getByTestId('point-detail')).toContainText('Set 1: 55 lb × 8');
-  await chart.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `${shots}/07-set-chart.png` });
+  await expect(page.getByTestId('baseline')).toHaveText('Baseline (0%): Set 2 30 lb per dumbbell on Nov 4, 2026');
+  await expect(chart().locator('.point-label')).toHaveText(['0%', '+16.7%', '0%']);
+  // Nov 18 has no Set 2: the line is split into two segments around the gap.
+  await expect(chart().locator('polyline')).toHaveCount(1);
+  await expect(chart().getByRole('button', { name: /Nov 18/ })).toHaveCount(0);
+  await page.screenshot({ path: `${shots}/10-percent-set2.png` });
+});
+
+test('date range hides points but keeps the baseline fixed', async () => {
+  await openExercise('Hammer Curl');
+  await page.getByLabel('From date').fill('2026-11-10');
+  await expect(chart().locator('.point-label')).toHaveText(['+10%', '−10%', '0%']);
+  await expect(page.getByTestId('baseline')).toContainText('50 lb per dumbbell on Nov 4, 2026');
+  await page.getByLabel('To date').fill('2026-11-12');
+  await expect(chart().locator('.point-label')).toHaveText(['+10%']);
+  await page.getByRole('button', { name: 'All dates' }).click();
+  await expect(chart().locator('.point-label')).toHaveCount(4);
+});
+
+test('no positive baseline yet shows the start-tracking message; heaviest view kept', async () => {
+  await openExercise('Bench Dip');
+  await expect(page.getByTestId('no-baseline')).toHaveText('Log a weighted set to start tracking.');
+  await openExercise('Flat Bench Press');
+  await page.getByLabel('Chart set').selectOption({ label: 'Heaviest set per session' });
+  await expect(chart().locator('.point-label')).toHaveText(['0%', '+11.1%', '+22.2%']);
+  await expect(page.locator('.history-table tbody tr').first()).toContainText('55 lb × 8');
+});
+
+test('MAXBUILT point detail shows the prescribed-rep change', async () => {
+  await openExercise('Flat Bench Fly', 'MAXBUILT');
+  await page.getByLabel('Chart set').selectOption({ label: 'Set 3' });
+  await chart().getByRole('button', { name: /Nov 27, 2026/ }).click();
+  await expect(page.getByTestId('point-detail')).toContainText('Change+25%');
+  await expect(page.getByTestId('point-detail')).toContainText('Prescribed12 → 8 reps (changed since baseline)');
+  await page.screenshot({ path: `${shots}/11-percent-maxbuilt.png`, fullPage: true });
 });
 
 test('MAXBUILT rep-target change is labelled as a different rep range, not a decline', async () => {
-  await openExercise('Flat Bench Fly');
+  await openExercise('Flat Bench Fly', 'MAXBUILT');
   await expect(page.getByLabel('Compare with').locator('option:checked')).toHaveText('Nov 20, 2026 · MAXBUILT · Chest 2 (previous)');
   await expectRow(1, 'Mixed', '30 lb × 12', '25 lb × 18');
   await expect(row(1).getByTestId('target-change')).toContainText('Rep target changed 12 → 18');
@@ -124,10 +174,16 @@ test('editing past sets updates the comparison and the chart', async () => {
   await openExercise('Flat Bench Press');
   await expectRow(1, 'Unchanged', '55 lb × 8', '55 lb × 8');
   await expectRow(3, 'Mixed', '50 lb × 8', '45 lb × 9', '−5 lb · +1 rep');
-  const chart = page.getByRole('img', { name: 'Logged weight per session' });
-  await page.getByLabel('Chart set').selectOption({ label: 'Set 1' });
-  await expect(chart.getByRole('button', { name: 'Nov 9, 2026: 55 lb × 8' })).toBeVisible();
+  await expect(chart().locator('.point-label')).toHaveText(['0%', '+22.2%', '+22.2%']);
   await page.getByLabel('Chart set').selectOption({ label: 'Set 3' });
-  await expect(chart.locator('.point-label')).toHaveText(['×8', '×8', '×9']);
   await expect(page.locator('.history-table tbody tr').first()).toContainText('45 lb × 9');
+
+  // Correcting the baseline session recalculates every point.
+  await page.goto('/#/history');
+  await page.getByRole('article', { name: /LIIFT MORE .* 2026-11-04/ }).getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('article', { name: 'Hammer Curl', exact: true }).getByLabel(/^Set 1 weight/).fill('40');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await openExercise('Hammer Curl');
+  await expect(page.getByTestId('baseline')).toContainText('40 lb per dumbbell');
+  await expect(chart().locator('.point-label')).toHaveText(['0%', '+37.5%', '+12.5%', '+25%']);
 });

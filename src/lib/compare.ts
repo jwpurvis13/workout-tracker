@@ -92,3 +92,36 @@ export function formatChange(n: number | null, unit: 'lb' | 'reps'): string {
   if (n === 0) return unit === 'lb' ? 'same weight' : 'same reps';
   return `${n > 0 ? '+' : '−'}${Math.abs(n)} ${unit === 'lb' ? 'lb' : Math.abs(n) === 1 ? 'rep' : 'reps'}`;
 }
+
+export const percentChange = (weight: number, baseline: number): number =>
+  Math.round(((weight - baseline) / baseline) * 1000) / 10;
+
+export interface PercentPoint { entry: ExerciseEntry; set?: SavedSet; pct: number | null }
+export interface PercentSeries { baseline?: { entry: ExerciseEntry; set: SavedSet }; points: PercentPoint[] }
+
+/**
+ * Weight change (%) per session for one set position (or other per-session pick), oldest first.
+ * The baseline is the first session whose picked set has a positive weight; it is computed
+ * from all sessions so filtering the points by date never moves it. Missing or unweighted sets stay gaps (pct null).
+ */
+export function percentSeries(entries: ExerciseEntry[], pick: (e: ExerciseEntry) => SavedSet | undefined): PercentSeries {
+  const chrono = [...entries].reverse();
+  let baseline: PercentSeries['baseline'];
+  for (const entry of chrono) {
+    const set = pick(entry);
+    if (set?.weight != null && set.weight > 0) { baseline = { entry, set }; break; }
+  }
+  const points = chrono.map((entry) => {
+    const set = pick(entry);
+    const pct = baseline && set?.weight != null && set.weight > 0 ? percentChange(set.weight, baseline.set.weight!) : null;
+    return { entry, set, pct };
+  });
+  return { baseline, points };
+}
+
+export const bySetNumber = (n: number) => (e: ExerciseEntry) => e.exercise.sets.find((s) => s.setNumber === n);
+
+export function formatPercent(pct: number): string {
+  if (pct === 0) return '0%';
+  return `${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`;
+}

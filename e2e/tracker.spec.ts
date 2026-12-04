@@ -138,11 +138,15 @@ test('switching programs keeps both histories; Progress shows heaviest set per s
   await page.getByRole('link', { name: 'Progress' }).click();
   await expect(page.getByTestId('completion-maxbuilt-w7')).toHaveText('1/5');
   await expect(page.getByTestId('completion-liift-more-w1')).toHaveText('1/5');
+  await page.getByLabel('Program', { exact: true }).selectOption({ label: 'MAXBUILT' });
   await page.getByLabel('Exercise').selectOption({ label: 'Pullover' });
+  await page.getByLabel('Chart set').selectOption({ label: 'Heaviest set per session' });
   await expect(page.locator('.history-table tbody tr')).toHaveCount(1);
   await expect(page.locator('.history-table')).toContainText('35 lb × 6');
   await expect(page.locator('.history-table')).toContainText('MAXBUILT');
+  await page.getByLabel('Program', { exact: true }).selectOption({ label: 'LIIFT MORE' });
   await page.getByLabel('Exercise').selectOption({ label: 'Flat Bench Press' });
+  await page.getByLabel('Chart set').selectOption({ label: 'Heaviest set per session' });
   await expect(page.locator('.history-table')).toContainText('LIIFT MORE');
   await expect(page.locator('.history-table')).toContainText('35 lb × 10');
   await page.screenshot({ path: `${shots}/05-progress.png`, fullPage: true });
