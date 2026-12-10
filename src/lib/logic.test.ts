@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseBackup, serializeBackup } from './backup';
 import {
-  completionByWeek, draftToSession, heaviestBySession, lastEntry, newDraft, nextTrainingDay, sessionToDraft,
+  cleanWeight, completionByWeek, draftToSession, heaviestBySession, lastEntry, newDraft, nextTrainingDay, sessionToDraft,
 } from './logic';
 import { findDay, getProgram } from './programs';
 import { emptyState } from './store';
@@ -82,5 +82,37 @@ describe('LIIFT MORE default exercises', () => {
     const session = draftToSession(draft, ref);
     expect(session.exercises).toHaveLength(1);
     expect(sessionToDraft(session, ref).exercises.map((e) => e.name)).toEqual(['Flat Bench Press']);
+  });
+});
+
+describe('review fixes', () => {
+  it('editing a saved log keeps the targets it was saved with', () => {
+    const ref = findDay(getProgram('maxbuilt'), 'w7d3')!;
+    const session = draftToSession({
+      date: '2026-12-02', updatedAt: '',
+      exercises: [{ name: 'Pullovers', key: 'pullover', sets: [{ setNumber: 1, targetReps: null, reps: '10', weight: '40' }] }],
+    }, ref);
+    const pull = sessionToDraft(session, ref).exercises.find((e) => e.name === 'Pullovers')!;
+    expect(pull.sets.find((s) => s.setNumber === 1)!.targetReps).toBeNull();
+    expect(draftToSession(sessionToDraft(session, ref), ref, session).exercises[0].sets[0].targetReps).toBeNull();
+  });
+
+  it('accepts a decimal comma in weights', () => {
+    expect(cleanWeight('12,5')).toBe('12.5');
+    expect(cleanWeight('12.5.0')).toBe('12.50');
+    expect(cleanWeight('35 lb')).toBe('35');
+  });
+});
+
+describe('backup validation', () => {
+  it('rejects a backup with a malformed workout instead of replacing history', () => {
+    const text = serializeBackup({ ...emptyState(), sessions: [null as never] });
+    expect(() => parseBackup(text)).toThrow(/invalid workout/);
+    const bad = JSON.parse(serializeBackup(emptyState()));
+    bad.state.sessions = [{ id: 'x', programId: 'maxbuilt', dayKey: 'w1d1', date: '2026-12-01', title: 'Chest 1', exercises: [{ name: 'Bench Press', key: 'bench press', sets: [{ setNumber: 1, reps: 'ten' }] }] }];
+    expect(() => parseBackup(JSON.stringify(bad))).toThrow(/invalid workout/);
+    const badDraft = JSON.parse(serializeBackup(emptyState()));
+    badDraft.state.drafts = { 'maxbuilt:w1d1': { date: '2026-12-01', updatedAt: '', exercises: [{ name: 'Bench Press', key: 'bench press', sets: [{ setNumber: 1, targetReps: 'eight', reps: '', weight: '' }] }] } };
+    expect(() => parseBackup(JSON.stringify(badDraft))).toThrow(/invalid draft/);
   });
 });

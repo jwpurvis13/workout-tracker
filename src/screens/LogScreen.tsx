@@ -3,10 +3,10 @@ import { navigate } from '../App';
 import { formatDate, todayISO } from '../lib/dates';
 import {
   countLoggedSets, draftToSession, editDraftKey, formatSet, lastEntry, newDraft, newDraftKey, newExerciseDraft,
-  programName, sessionForDay, sessionToDraft,
+  cleanWeight, programName, sessionForDay, sessionToDraft,
 } from '../lib/logic';
 import { photoFor } from '../lib/photos';
-import { exerciseInfo, exerciseLibrary, pickerGroups, suggestedGroups } from '../lib/programs';
+import { exerciseInfo, exerciseKey, exerciseLibrary, pickerGroups, suggestedGroups } from '../lib/programs';
 import { getState, setState, useAppState } from '../lib/store';
 import type { DayRef, Draft, DraftExercise, LibraryGroup, Session } from '../lib/types';
 import { workoutTitle } from '../lib/programs';
@@ -107,7 +107,7 @@ export function LogScreen({ dayRef, session }: Props) {
           editable={isLiift || ex.sets.every((s) => s.targetReps == null)}
           excludeSessionId={session?.id}
           library={library}
-          taken={draft.exercises.map((e) => e.name)}
+          taken={draft.exercises.map((e) => e.key)}
           onChange={(fn) => updateExercise(i, fn)}
           onReplace={(name) => updateExercise(i, (e) => ({
             ...fromLibrary(name, 0),
@@ -149,7 +149,7 @@ function ExercisePicker({ dayRef, draft, onAdd }: { dayRef: DayRef; draft: Draft
   const [open, setOpen] = useState(draft.exercises.length === 0);
   const suggested = pickerGroups(dayRef.program, dayRef.day);
   const groups = full ? exerciseLibrary(dayRef.program) : suggested;
-  const added = new Set(draft.exercises.map((e) => e.name));
+  const added = new Set(draft.exercises.map((e) => e.key));
   return (
     <div className="picker">
       <button className="secondary" onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -165,8 +165,8 @@ function ExercisePicker({ dayRef, draft, onAdd }: { dayRef: DayRef; draft: Draft
               <h4>{g.group}</h4>
               <div className="chips">
                 {g.exercises.map((name) => (
-                  <button key={name} className="chip" disabled={added.has(name)} onClick={() => onAdd(name)}>
-                    {added.has(name) ? '✓ ' : '+ '}{name}
+                  <button key={name} className="chip" disabled={added.has(exerciseKey(name))} onClick={() => onAdd(name)}>
+                    {added.has(exerciseKey(name)) ? '✓ ' : '+ '}{name}
                   </button>
                 ))}
               </div>
@@ -198,7 +198,6 @@ function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, libra
   const last = lastEntry(state, exercise.key, excludeSessionId);
   const setField = (i: number, field: 'reps' | 'weight', value: string) =>
     onChange((e) => ({ ...e, sets: e.sets.map((s, j) => (j === i ? { ...s, [field]: value } : s)) }));
-  const renumber = (sets: DraftExercise['sets']) => sets.map((s, i) => ({ ...s, setNumber: i + 1 }));
 
   return (
     <article className="exercise" aria-label={exercise.name}>
@@ -214,7 +213,7 @@ function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, libra
             <option value="">Change</option>
             {library.map((g) => (
               <optgroup key={g.group} label={g.group}>
-                {g.exercises.filter((n) => !taken.includes(n)).map((n) => <option key={n} value={n}>{n}</option>)}
+                {g.exercises.filter((n) => !taken.includes(exerciseKey(n))).map((n) => <option key={n} value={n}>{n}</option>)}
               </optgroup>
             ))}
           </select>
@@ -257,7 +256,7 @@ function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, libra
                 inputMode="decimal"
                 placeholder="lb"
                 value={s.weight}
-                onChange={(e) => setField(i, 'weight', e.target.value.replace(/[^0-9.]/g, ''))}
+                onChange={(e) => setField(i, 'weight', cleanWeight(e.target.value))}
                 aria-label={`Set ${s.setNumber} weight (${weightLabel})`}
               />
               <span className="prior">
@@ -270,7 +269,7 @@ function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, libra
                 {editable && (
                   <button
                     className="link danger"
-                    onClick={() => onChange((e) => ({ ...e, sets: renumber(e.sets.filter((_, j) => j !== i)) }))}
+                    onClick={() => onChange((e) => ({ ...e, sets: e.sets.filter((_, j) => j !== i) }))}
                     aria-label={`Remove set ${s.setNumber}`}
                   >
                     ✕
@@ -284,7 +283,7 @@ function ExerciseCard({ exercise, weightLabel, editable, excludeSessionId, libra
       {editable && (
         <button
           className="secondary small-btn"
-          onClick={() => onChange((e) => ({ ...e, sets: renumber([...e.sets, { setNumber: 0, targetReps: null, reps: '', weight: '' }]) }))}
+          onClick={() => onChange((e) => ({ ...e, sets: [...e.sets, { setNumber: Math.max(0, ...e.sets.map((s) => s.setNumber)) + 1, targetReps: null, reps: '', weight: '' }] }))}
         >
           + Add set
         </button>
